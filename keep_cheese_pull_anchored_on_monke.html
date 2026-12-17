@@ -1,0 +1,4099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Cheese Pull Gorilla Monke</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <ink href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #0b0f17;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior: none;
+      overflow-x: hidden;
+    }
+
+    h1, h2, .font-display {
+      font-family: 'Fredoka', 'Inter', system-ui, sans-serif;
+    }
+
+    .game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .game-canvas:active {
+      cursor: grabbing;
+    }
+
+    .game-btn {
+      transition: transform 120ms ease, filter 150ms ease, box-shadow 150ms ease;
+      touch-action: manipulation;
+    }
+
+    .game-btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .swatch-btn {
+      transition: transform 120ms ease, box-shadow 150ms ease, border-color 150ms ease;
+      touch-action: manipulation;
+    }
+
+    .swatch-btn:active {
+      transform: scale(0.93);
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] bg-slate-950 text-slate-100 flex flex-col items-center justify-between px-3 py-3 sm:px-5 sm:py-4">
+  <div class="w-full max-w-4xl flex flex-col gap-3 flex-1">
+    <!-- Top Header & Scoreboard -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-xl select-none">
+            🧀
+          </div>
+          <div>
+            <h1 class="font-display text-lg sm:text-2xl font-bold tracking-tight text-amber-300 leading-tight">
+              Cheese Pull Gorilla Monke
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Place two thumbs on each side &amp; pull apart to split &amp; snap Monke for <span class="text-amber-300 font-semibold">Torso Pts</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+          <button
+            id="mode-btn"
+            type="button"
+            class="game-btn px-3.5 py-2.5 rounded-xl font-display font-semibold text-sm sm:text-base bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 shadow-lg shadow-amber-950/60 border border-amber-300/40"
+          >
+            Mode: Pull
+          </button>
+          <button
+            id="bank-btn"
+            type="button"
+            class="game-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl font-display font-semibold text-sm sm:text-base bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 shadow-lg shadow-emerald-950/60 border border-emerald-300/40 disabled:opacity-40 disabled:pointer-events-none"
+          >
+            Bank Pts
+          </button>
+          <button
+            id="reset-btn"
+            type="button"
+            class="game-btn px-3.5 py-2.5 rounded-xl font-display font-semibold text-sm sm:text-base bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Numeric Stats Row -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-3 py-2">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Banked Torso Pts</div>
+          <div id="banked-score" class="font-display text-xl sm:text-2xl font-bold text-emerald-400">0</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-3 py-2">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Current Rip</div>
+          <div id="current-rip" class="font-display text-xl sm:text-2xl font-bold text-amber-300">0</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl px-3 py-2">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Best Rip</div>
+          <div id="best-rip" class="font-display text-xl sm:text-2xl font-bold text-sky-400">0</div>
+        </div>
+      </div>
+
+      <!-- Tension & Torso Tear Meters -->
+      <div class="grid grid-cols-1 gap-2.5">
+        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-2.5">
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span class="text-slate-300">Snap Tension</span>
+            <span id="tension-label" class="text-rose-400 font-mono">0%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+            <div id="tension-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-[width] duration-75"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Status Banner -->
+      <div id="status-banner" class="rounded-xl px-3 py-2 text-xs sm:text-sm font-medium bg-slate-800/80 border border-slate-700/80 text-slate-200 flex items-center justify-between gap-2">
+        <span id="status-text">Put two thumbs on each side of Monke and pull outward to split &amp; snap him for big Torso Pts!</span>
+        <span id="mood-badge" class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+          IDLE
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="relative flex-1 min-h-[300px] sm:min-h-[380px] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
+      <canvas id="game-canvas" class="game-canvas"></canvas>
+    </main>
+
+    <!-- Customization Dock -->
+    <section aria-label="Customization Controls" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+      <!-- Cheese Color Picker -->
+      <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Cheese Pull Color</span>
+          <span id="cheese-color-name" class="text-xs font-semibold text-amber-300">Cheddar Gold</span>
+        </div>
+        <div id="cheese-color-grid" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Monke Color Picker -->
+      <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Gilla Color</span>
+          <span id="monke-color-name" class="text-xs font-semibold text-lime-400">VR Lime</span>
+        </div>
+        <div id="monke-color-grid" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Cheese Skin Picker (including Gore) -->
+      <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Cheese Skin</span>
+          <span id="cheese-skin-name" class="text-xs font-semibold text-rose-300">Classic Melt</span>
+        </div>
+        <div id="cheese-skin-grid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+    </section>
+
+    <footer class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+      <span>thx mom</span>
+      <span>follow im_a_cool_irida_fan on tk</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. CONFIGURATION & PALETTES
+      // ==========================================
+      const CHEESE_COLORS = [
+        { id: 'cheddar', name: 'Cheddar Gold', main: '#facc15', light: '#fef08a', dark: '#ca8a04' },
+        { id: 'nacho', name: 'Spicy Nacho', main: '#fb923c', light: '#fed7aa', dark: '#ea580c' },
+        { id: 'swiss', name: 'Swiss Cream', main: '#fef9c3', light: '#ffffff', dark: '#eab308' },
+        { id: 'blue', name: 'Moldy Blue', main: '#38bdf8', light: '#bae6fd', dark: '#0284c7' },
+        { id: 'berry', name: 'Wild Berry', main: '#e879f9', light: '#f5d0fe', dark: '#a21caf' },
+        { id: 'crimson', name: 'Crimson Arteries', main: '#ef4444', light: '#fca5a5', dark: '#991b1b' }
+      ];
+
+      const MONKE_COLORS = [
+        { id: 'vr-lime', name: 'VR Lime', fur: '#4ea822', highlight: '#76d63e', shadow: '#2d6b10', belly: '#b8bec4', face: '#8d949c' },
+        { id: 'lava', name: 'Lava Red', fur: '#dc2626', highlight: '#f87171', shadow: '#7f1d1d', belly: '#cbd5e1', face: '#94a3b8' },
+        { id: 'ice', name: 'Glacier Blue', fur: '#0284c7', highlight: '#38bdf8', shadow: '#0c4a6e', belly: '#e0f2fe', face: '#bae6fd' },
+        { id: 'void', name: 'Shadow Monke', fur: '#334155', highlight: '#64748b', shadow: '#0f172a', belly: '#64748b', face: '#475569' },
+        { id: 'banana', name: 'Banana Peel', fur: '#eab308', highlight: '#fde047', shadow: '#a16207', belly: '#fef9c3', face: '#fde68a' },
+        { id: 'orchid', name: 'Orchid Gorilla', fur: '#a855f7', highlight: '#d8b4fe', shadow: '#581c87', belly: '#e9d5ff', face: '#c084fc' }
+      ];
+
+      const CHEESE_SKINS = [
+        { id: 'classic', name: 'Classic Melt', badge: '🧀' },
+        { id: 'gore', name: 'Gore & Veins', badge: '🩸' },
+        { id: 'swiss-holes', name: 'Swiss Holes', badge: '🕳️' },
+        { id: 'neon-goo', name: 'Neon Goo', badge: '⚡' }
+      ];
+
+      // ==========================================
+      // 2. SOUND ENGINE (Web Audio API)
+      // ==========================================
+      const AudioFX = {
+        ctx: null,
+        ensureContext() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) {
+                this.ctx = new AudioCtx();
+              }
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+          } catch (err) {
+            // Audio is optional if blocked by browser policy
+          }
+        },
+        playTone(freqStart, freqEnd, duration, type = 'sine', gainPeak = 0.08) {
+          try {
+            this.ensureContext();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freqStart, now);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqEnd), now + duration);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (err) {
+            // Ignore audio errors
+          }
+        },
+        playRip(intensity = 0.5) {
+          const base = 150 + intensity * 180;
+          this.playTone(base, base * 0.55, 0.09, 'sawtooth', 0.055);
+        },
+        playBank() {
+          this.playTone(440, 660, 0.12, 'triangle', 0.09);
+          setTimeout(() => this.playTone(660, 880, 0.16, 'triangle', 0.09), 70);
+        },
+        playSnap() {
+          this.playTone(260, 52, 0.28, 'sawtooth', 0.12);
+        }
+      };
+
+      // ==========================================
+      // 3. GAME STATE & DOM REFERENCES
+      // ==========================================
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const ui = {
+        bankedScore: document.getElementById('banked-score'),
+        currentRip: document.getElementById('current-rip'),
+        bestRip: document.getElementById('best-rip'),
+        tensionLabel: document.getElementById('tension-label'),
+        tensionBar: document.getElementById('tension-bar'),
+        statusBanner: document.getElementById('status-banner'),
+        statusText: document.getElementById('status-text'),
+        moodBadge: document.getElementById('mood-badge'),
+        modeBtn: document.getElementById('mode-btn'),
+        bankBtn: document.getElementById('bank-btn'),
+        resetBtn: document.getElementById('reset-btn'),
+        cheeseColorName: document.getElementById('cheese-color-name'),
+        cheeseColorGrid: document.getElementById('cheese-color-grid'),
+        monkeColorName: document.getElementById('monke-color-name'),
+        monkeColorGrid: document.getElementById('monke-color-grid'),
+        cheeseSkinName: document.getElementById('cheese-skin-name'),
+        cheeseSkinGrid: document.getElementById('cheese-skin-grid')
+      };
+
+      const state = {
+        width: 800,
+        height: 460,
+        anchor: { x: 400, y: 235 },
+        leftPos: { x: 400, y: 235 },
+        rightPos: { x: 400, y: 235 },
+        targetLeftPos: { x: 400, y: 235 },
+        targetRightPos: { x: 400, y: 235 },
+        pointers: new Map(),
+
+        bankedPoints: 0,
+        currentRipPoints: 0,
+        bestRipPoints: 0,
+        ripAccumulator: 0,
+        torsoTear: 0,
+        tension: 0,
+        snappedCooldown: 0,
+        snappedLocked: false,
+        partialReturnFactor: 0.65,
+        explodedTimer: 0,
+        actionMode: 'pull',
+        runActive: false,
+        runDir: 1,
+        runVx: 0,
+        runVy: 0,
+        runX: 0,
+        runY: 0,
+        runPhase: 0,
+        // Cheese-only fall gravity & spring-damped jiggle gravity state
+        cheeseFallOffset: 0,
+        cheeseFallVel: 0,
+        cheeseJiggleOffset: 0,
+        cheeseJiggleVel: 0,
+
+        // Saw monster & death animation state (Run mode)
+        sawMonster: {
+          active: false,
+          x: 420,
+          y: 0,
+          swingTimer: 0,
+          walkPhase: 0
+        },
+        clawMonster: {
+          active: false,
+          x: -360,
+          y: 45,
+          lungeTimer: 0,
+          walkPhase: 0
+        },
+        runMonsters: [],
+        killerKind: 'saw',
+        deathAnimDuration: 1.15,
+        deathPos: { x: 400, y: 235 },
+        sawMonsterCaughtPlayer: false,
+        runTensionRewarded: false,
+        runPostMaxTimer: 0,
+        custards: [],
+        custardSpawnTimer: 0,
+        speedBoostTimer: 0,
+
+        cheeseColor: CHEESE_COLORS[0],
+        monkeColor: MONKE_COLORS[0],
+        cheeseSkin: CHEESE_SKINS[0],
+
+        particles: [],
+        debris: [],
+        floatingTexts: [],
+        ripSoundTimer: 0,
+        lastTime: performance.now()
+      };
+
+      function isIdleMonke() {
+        const apartDist = Math.hypot(state.rightPos.x - state.leftPos.x, state.rightPos.y - state.leftPos.y);
+        return (
+          state.snappedCooldown <= 0 &&
+          state.explodedTimer <= 0 &&
+          !state.snappedLocked &&
+          !state.staysApart &&
+          state.torsoTear <= 0.02 &&
+          apartDist <= 14
+        );
+      }
+
+      function isTappedOnMonke(pt) {
+        const scale = Math.max(0.72, Math.min(1.18, Math.min(state.width / 760, state.height / 440)));
+        const dx = (pt.x - state.anchor.x) / scale;
+        const dy = (pt.y - (state.anchor.y - 16 * scale)) / scale;
+        return Math.abs(dx) <= 66 && dy >= -92 && dy <= 96;
+      }
+
+      function triggerMonkeExplosion() {
+        if (state.explosionTriggered) return;
+        state.explosionTriggered = true;
+        state.deathAnimTimer = 0;
+
+        const isLoss = state.sawMonsterCaughtPlayer === true;
+        const center = { x: state.anchor.x, y: state.anchor.y - 10 };
+        const coinDelta = isLoss ? -2000 : 2000;
+        state.bankedPoints += coinDelta;
+        if (!isLoss && coinDelta > state.bestRipPoints) {
+          state.bestRipPoints = coinDelta;
+        }
+
+        state.tension = 0;
+        state.punchBoostTension = 0;
+        state.currentRipPoints = 0;
+        state.ripAccumulator = 0;
+        state.torsoTear = 0;
+        state.staysApart = false;
+        state.snappedLocked = false;
+        state.releasedLeftPos = null;
+        state.releasedRightPos = null;
+        state.releasedSep = 0;
+        state.cheeseFallOffset = 0;
+        state.cheeseFallVel = 0;
+        state.cheeseJiggleOffset = 0;
+        state.cheeseJiggleVel = 0;
+        state.pointers.clear();
+        state.targetLeftPos.x = state.anchor.x;
+        state.targetLeftPos.y = state.anchor.y;
+        state.targetRightPos.x = state.anchor.x;
+        state.targetRightPos.y = state.anchor.y;
+        state.leftPos.x = state.anchor.x;
+        state.leftPos.y = state.anchor.y;
+        state.rightPos.x = state.anchor.x;
+        state.rightPos.y = state.anchor.y;
+        state.monkeMood = 'exploded';
+        state.explodedTimer = 1.15;
+        state.snappedCooldown = 1.15;
+        state.armBrokenOff = false;
+
+        AudioFX.playSnap();
+        spawnBurst(center.x, center.y, isLoss ? '#ef4444' : state.monkeColor.fur, 34);
+        spawnBurst(center.x, center.y, isLoss ? '#fca5a5' : state.monkeColor.highlight, 18);
+        spawnBurst(center.x, center.y, state.cheeseColor.main, 22);
+        spawnExplosionDebris(center.x, center.y);
+        if (isLoss) {
+          addFloatingText(center.x, center.y - 26, 'LOST! -2000 COINS', '#f87171');
+          setStatus('You lost! -2000 coins.', 'danger');
+        } else {
+          addFloatingText(center.x, center.y - 26, 'WON! +2000 COINS', '#fde047');
+          setStatus('WON! You hit 100% tension and got +2000 coins!', 'good');
+        }
+        state.sawMonsterCaughtPlayer = false;
+        state.killerKind = 'saw';
+        updateHUD();
+      }
+
+      function isPullingApart() {
+        return (state.pointers.size > 0 || state.staysApart || state.torsoTear > 0.02) && state.snappedCooldown <= 0;
+      }
+
+      function getPullCenter() {
+        return {
+          x: (state.leftPos.x + state.rightPos.x) * 0.5,
+          y: (state.leftPos.y + state.rightPos.y) * 0.5
+        };
+      }
+
+      function bankPoints() {
+        AudioFX.ensureContext();
+        if (state.currentRipPoints <= 0 || state.snappedCooldown > 0) return;
+
+        const gained = state.currentRipPoints;
+        state.bankedPoints += gained;
+        if (gained > state.bestRipPoints) {
+          state.bestRipPoints = gained;
+        }
+
+        const center = getPullCenter();
+        state.currentRipPoints = 0;
+        state.ripAccumulator = 0;
+        state.torsoTear = 0;
+        state.staysApart = false;
+        state.snappedLocked = false;
+        state.releasedLeftPos = null;
+        state.releasedRightPos = null;
+        state.releasedSep = 0;
+        state.cheeseFallOffset = 0;
+        state.cheeseFallVel = 0;
+        state.cheeseJiggleOffset = 0;
+        state.cheeseJiggleVel = 0;
+        state.tension = Math.max(0, state.tension * 0.35);
+        state.pointers.clear();
+        state.targetLeftPos.x = state.anchor.x;
+        state.targetLeftPos.y = state.anchor.y;
+        state.targetRightPos.x = state.anchor.x;
+        state.targetRightPos.y = state.anchor.y;
+        state.monkeMood = 'idle';
+
+        AudioFX.playBank();
+        spawnBurst(center.x, center.y, '#34d399', 20);
+        addFloatingText(center.x, center.y - 24, `+${gained} BANKED TORSO PTS`, '#6ee7b7');
+        setStatus(`Banked +${gained} Torso Pts safely! Place two thumbs on each side to pull again.`, 'good');
+        updateHUD();
+      }
+
+      function resetGame() {
+        AudioFX.ensureContext();
+        state.currentRipPoints = 0;
+        state.ripAccumulator = 0;
+        state.torsoTear = 0;
+        state.tension = 0;
+        state.punchBoostTension = 0;
+        state.snappedCooldown = 0;
+        state.snappedLocked = false;
+        state.explodedTimer = 0;
+        state.explosionTriggered = false;
+        state.deathAnimTimer = 0;
+        state.runTensionRewarded = false;
+        state.runPostMaxTimer = 0;
+        state.custards = [];
+        state.custardSpawnTimer = 0;
+        state.speedBoostTimer = 0;
+        state.sawMonster.active = false;
+        state.sawMonster.x = 420;
+        state.sawMonster.y = 0;
+        state.sawMonster.swingTimer = 0;
+        state.clawMonster.active = false;
+        state.clawMonster.x = -360;
+        state.clawMonster.y = 45;
+        state.clawMonster.lungeTimer = 0;
+        state.runMonsters = [];
+        state.killerKind = 'saw';
+        state.runActive = false;
+        state.runVx = 0;
+        state.runVy = 0;
+        state.runX = 0;
+        state.runY = 0;
+        state.punchAnimTimer = 0;
+        state.punchImpact = null;
+        state.hasBruises = false;
+        state.bruisePeakTension = 0;
+        state.armBrokenOff = false;
+        state.monkeMood = 'idle';
+        state.staysApart = false;
+        state.releasedLeftPos = null;
+        state.releasedRightPos = null;
+        state.releasedSep = 0;
+        state.cheeseFallOffset = 0;
+        state.cheeseFallVel = 0;
+        state.cheeseJiggleOffset = 0;
+        state.cheeseJiggleVel = 0;
+        state.pointers.clear();
+        state.targetLeftPos.x = state.anchor.x;
+        state.targetLeftPos.y = state.anchor.y;
+        state.targetRightPos.x = state.anchor.x;
+        state.targetRightPos.y = state.anchor.y;
+        state.leftPos.x = state.anchor.x;
+        state.leftPos.y = state.anchor.y;
+        state.rightPos.x = state.anchor.x;
+        state.rightPos.y = state.anchor.y;
+        state.particles = [];
+        state.debris = [];
+        state.floatingTexts = [];
+
+        AudioFX.playBank();
+        setStatus('Monke reset! Put two thumbs on each side and pull outward to tear.', 'info');
+        updateHUD();
+      }
+
+      function toggleActionMode() {
+        AudioFX.ensureContext();
+        state.actionMode = state.actionMode === 'pull' ? 'punch' : (state.actionMode === 'punch' ? 'run' : 'pull');
+        state.pointers.clear();
+        state.runActive = false;
+        state.runVx = 0;
+        state.runVy = 0;
+        state.runX = 0;
+        state.runY = 0;
+        if (state.actionMode === 'punch') {
+          state.staysApart = false;
+          state.snappedLocked = false;
+          state.releasedLeftPos = null;
+          state.releasedRightPos = null;
+          state.releasedSep = 0;
+          state.targetLeftPos.x = state.anchor.x;
+          state.targetLeftPos.y = state.anchor.y;
+          state.targetRightPos.x = state.anchor.x;
+          state.targetRightPos.y = state.anchor.y;
+          setStatus('Punch mode active! Tap or click Monke to throw punches and build 100% tension for an explosion!', 'warn');
+        } else if (state.actionMode === 'run') {
+          state.staysApart = false;
+          state.snappedLocked = false;
+          state.releasedLeftPos = null;
+          state.releasedRightPos = null;
+          state.releasedSep = 0;
+          state.deathAnimTimer = 0;
+          state.explodedTimer = 0;
+          state.explosionTriggered = false;
+          state.sawMonster.active = true;
+          state.sawMonster.x = state.runX + 360;
+          state.sawMonster.y = state.runY - 25;
+          state.sawMonster.swingTimer = 0;
+          state.clawMonster.active = true;
+          state.clawMonster.x = state.runX - 360;
+          state.clawMonster.y = state.runY + 45;
+          state.clawMonster.lungeTimer = 0;
+          state.custards = [];
+          state.custardSpawnTimer = 0;
+          state.speedBoostTimer = 0;
+          spawnRunMonsterPack();
+          spawnCustardPickups();
+          state.targetLeftPos.x = state.anchor.x;
+          state.targetLeftPos.y = state.anchor.y;
+          state.targetRightPos.x = state.anchor.x;
+          state.targetRightPos.y = state.anchor.y;
+          setStatus('Infinite Run mode active! Drag or use WASD/Arrows to outrun the Saw Monster!', 'good');
+        } else {
+          state.sawMonster.active = false;
+          state.clawMonster.active = false;
+          setStatus('Pull mode active! Put two thumbs on each side and pull outward to split & snap Monke.', 'info');
+        }
+        updateHUD();
+      }
+
+      function triggerPunch(pt) {
+        if (state.snappedCooldown > 0 || state.explodedTimer > 0) return;
+
+        if (state.tension < 100) {
+          state.explosionTriggered = false;
+        }
+
+        const hitX = isTappedOnMonke(pt) ? pt.x : state.anchor.x;
+        const hitY = isTappedOnMonke(pt) ? pt.y : state.anchor.y - 16;
+        const hitSide = hitX < state.anchor.x ? -1 : 1;
+
+        state.punchAnimTimer = 0.22;
+        state.punchImpact = { x: hitX, y: hitY, side: hitSide, life: 0.22 };
+        // Keep a punch-boost floor so tension climbs reliably to 100% and isn't suppressed by idle/pull logic
+        const nextTension = Math.min(100, state.tension + 20);
+        state.punchBoostTension = Math.max(state.punchBoostTension || 0, nextTension);
+        state.tension = nextTension;
+
+        if (state.tension >= 20) {
+          state.hasBruises = true;
+          state.bruisePeakTension = Math.max(state.bruisePeakTension, state.tension);
+        }
+        if (state.tension >= 80 && !state.armBrokenOff) {
+          state.armBrokenOff = true;
+          state.monkeMood = 'panic';
+          spawnBrokenArmDebris(hitSide, scaleForStage());
+          addFloatingText(hitX, hitY - 32, 'ARM BROKE OFF!', '#fda4af');
+        }
+        state.monkeMood = (state.armBrokenOff || state.tension > 72) ? 'panic' : 'pulled';
+        state.targetLeftPos.x = state.anchor.x + hitSide * 14 - 8;
+        state.targetRightPos.x = state.anchor.x + hitSide * 14 + 8;
+
+        AudioFX.playRip(Math.min(1, state.tension / 100));
+        const skinPrimary = state.cheeseSkin.id === 'gore'
+          ? '#dc2626'
+          : (state.cheeseSkin.id === 'neon-goo' ? state.cheeseColor.light : state.cheeseColor.main);
+        const skinSecondary = state.cheeseSkin.id === 'gore'
+          ? '#7f1d1d'
+          : (state.cheeseSkin.id === 'swiss-holes' ? '#0f172a' : state.cheeseColor.dark);
+
+        spawnBurst(hitX, hitY, skinPrimary, 11);
+        spawnBurst(hitX, hitY, skinSecondary, 6);
+        spawnBurst(hitX, hitY, state.monkeColor.highlight, 5);
+        addFloatingText(hitX, hitY - 16, 'PUNCH!', skinPrimary);
+
+        if (state.tension >= 100 && !state.explosionTriggered) {
+          triggerMonkeExplosion();
+        } else {
+          setStatus(`Punch landed! Tension at ${Math.round(state.tension)}% — reach 100% to explode Monke!`, 'warn');
+        }
+        updateHUD();
+      }
+
+      function setStatus(msg, tone = 'info') {
+        ui.statusText.textContent = msg;
+        ui.statusBanner.className = 'rounded-xl px-3 py-2 text-xs sm:text-sm font-medium border flex items-center justify-between gap-2 ';
+        if (tone === 'good') {
+          ui.statusBanner.className += 'bg-emerald-950/70 border-emerald-700/70 text-emerald-200';
+        } else if (tone === 'warn') {
+          ui.statusBanner.className += 'bg-amber-950/70 border-amber-700/70 text-amber-200';
+        } else if (tone === 'danger') {
+          ui.statusBanner.className += 'bg-rose-950/70 border-rose-700/70 text-rose-200';
+        } else {
+          ui.statusBanner.className += 'bg-slate-800/80 border-slate-700/80 text-slate-200';
+        }
+      }
+
+      function getCanvasPoint(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function handlePointerDown(e) {
+        AudioFX.ensureContext();
+        if (state.snappedCooldown > 0 || state.explodedTimer > 0) return;
+
+        const pt = getCanvasPoint(e.clientX, e.clientY);
+
+        if (state.actionMode === 'punch') {
+          triggerPunch(pt);
+          return;
+        }
+
+        if (state.actionMode === 'run') {
+          const dx = pt.x - state.anchor.x;
+          const dy = pt.y - (state.anchor.y - 16);
+          const dist = Math.hypot(dx, dy);
+          state.runActive = true;
+          if (dist > 6) {
+            state.runVx = dx / dist;
+            state.runVy = dy / dist;
+            if (Math.abs(dx) > 4) {
+              state.runDir = dx < 0 ? -1 : 1;
+            }
+          } else {
+            state.runVx = state.runDir;
+            state.runVy = 0;
+          }
+          state.pointers.set(e.pointerId, { x: pt.x, y: pt.y, side: 'run', offsetX: 0, offsetY: 0 });
+          try {
+            canvas.setPointerCapture(e.pointerId);
+          } catch (err) {}
+          return;
+        }
+
+        // In Pull mode, allow releasing a previous lock/stay-apart when starting a fresh drag
+        if (state.pointers.size === 0 && !state.snappedLocked) {
+          state.staysApart = false;
+          state.releasedLeftPos = null;
+          state.releasedRightPos = null;
+          state.releasedSep = 0;
+        }
+
+        const side = pt.x < state.anchor.x ? 'left' : 'right';
+        const target = side === 'left' ? state.targetLeftPos : state.targetRightPos;
+
+        state.pointers.set(e.pointerId, {
+          x: pt.x,
+          y: pt.y,
+          side,
+          offsetX: target.x - pt.x,
+          offsetY: target.y - pt.y
+        });
+
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (err) {
+          // Ignore if pointer capture is unavailable
+        }
+
+        if (state.pointers.size >= 2) {
+          setStatus('Two thumbs locked on! Pull outward to split Monke for bonus Torso Pts!', 'good');
+        } else {
+          setStatus('Drag outward to stretch the cheese & split Monke (or add a second thumb on the other side)!', 'info');
+        }
+      }
+
+      function handlePointerMove(e) {
+        const ptr = state.pointers.get(e.pointerId);
+        if (!ptr) return;
+
+        const pt = getCanvasPoint(e.clientX, e.clientY);
+        const prevX = ptr.x;
+        const prevY = ptr.y;
+        ptr.x = pt.x;
+        ptr.y = pt.y;
+
+        if (state.actionMode === 'run' && state.runActive) {
+          const dx = pt.x - state.anchor.x;
+          const dy = pt.y - (state.anchor.y - 16);
+          const dist = Math.hypot(dx, dy);
+          if (dist > 6) {
+            state.runVx = dx / dist;
+            state.runVy = dy / dist;
+            if (Math.abs(dx) > 4) {
+              state.runDir = dx < 0 ? -1 : 1;
+            }
+          }
+          return;
+        }
+
+        if (state.actionMode !== 'pull') {
+          return;
+        }
+
+        const side = ptr.side || (pt.x < state.anchor.x ? 'left' : 'right');
+        const target = side === 'left' ? state.targetLeftPos : state.targetRightPos;
+        const deltaX = pt.x - prevX;
+        const deltaY = pt.y - prevY;
+        const nextX = pt.x + (ptr.offsetX || 0);
+        const nextY = pt.y + (ptr.offsetY || 0);
+
+        target.x = Math.abs(nextX - target.x) > 1 ? nextX : target.x + deltaX;
+        target.y = Math.abs(nextY - target.y) > 1 ? nextY : target.y + deltaY;
+        ptr.offsetX = target.x - pt.x;
+        ptr.offsetY = target.y - pt.y;
+
+        // Ensure pulling a side outward smoothly separates the two halves so cheese always stretches
+        if (side === 'left' && target.x > state.anchor.x - 10) {
+          target.x = state.anchor.x - 10;
+          ptr.offsetX = target.x - pt.x;
+        } else if (side === 'right' && target.x < state.anchor.x + 10) {
+          target.x = state.anchor.x + 10;
+          ptr.offsetX = target.x - pt.x;
+        }
+
+        if (state.pointers.size === 1) {
+          const mirror = side === 'left' ? state.targetRightPos : state.targetLeftPos;
+          const pullDistFromCenter = Math.abs(target.x - state.anchor.x);
+          const mirrorX = state.anchor.x - (target.x - state.anchor.x);
+          const mirrorY = state.anchor.y - (target.y - state.anchor.y) * 0.35;
+          if (pullDistFromCenter > 6) {
+            mirror.x += (mirrorX - mirror.x) * 0.72;
+            mirror.y += (mirrorY - mirror.y) * 0.55;
+          }
+        }
+
+        clampTargetToStage();
+      }
+
+      function handlePointerUp(e) {
+        if (!state.pointers.has(e.pointerId)) return;
+        state.pointers.delete(e.pointerId);
+
+        if (state.actionMode === 'run') {
+          if (state.pointers.size === 0) {
+            state.runActive = false;
+          }
+          return;
+        }
+
+        if (state.pointers.size === 0 && state.snappedCooldown <= 0 && state.explodedTimer <= 0) {
+          const apartDist = Math.hypot(state.rightPos.x - state.leftPos.x, state.rightPos.y - state.leftPos.y);
+          if (state.snappedLocked || state.tension >= 100) {
+            state.snappedLocked = true;
+            state.staysApart = true;
+            state.tension = 100;
+            state.releasedSep = Math.max(state.releasedSep, apartDist);
+            state.releasedLeftPos = { x: state.leftPos.x, y: state.leftPos.y };
+            state.releasedRightPos = { x: state.rightPos.x, y: state.rightPos.y };
+            setStatus('100% tension! Monke stays locked open — drag again anytime.', 'good');
+          } else if (apartDist > 24 || state.staysApart) {
+            state.staysApart = true;
+            state.releasedSep = Math.max(state.releasedSep, apartDist);
+            state.releasedLeftPos = { x: state.leftPos.x, y: state.leftPos.y };
+            state.releasedRightPos = { x: state.rightPos.x, y: state.rightPos.y };
+            setStatus('Thumbs lifted! Monke stays partially split — drag again or tap Bank Pts.', 'info');
+          } else {
+            state.staysApart = false;
+            state.releasedLeftPos = null;
+            state.releasedRightPos = null;
+            state.releasedSep = 0;
+          }
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(260, Math.floor(rect.width || canvas.clientWidth || 800));
+        const height = Math.max(220, Math.floor(rect.height || canvas.clientHeight || 460));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const prevAnchorX = state.anchor.x;
+        const prevAnchorY = state.anchor.y;
+
+        state.width = width;
+        state.height = height;
+        state.anchor.x = width * 0.5;
+        state.anchor.y = height * 0.56;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const dx = state.anchor.x - prevAnchorX;
+        const dy = state.anchor.y - prevAnchorY;
+        state.leftPos.x += dx;
+        state.leftPos.y += dy;
+        state.rightPos.x += dx;
+        state.rightPos.y += dy;
+        state.targetLeftPos.x += dx;
+        state.targetLeftPos.y += dy;
+        state.targetRightPos.x += dx;
+        state.targetRightPos.y += dy;
+        if (state.releasedLeftPos) {
+          state.releasedLeftPos.x += dx;
+          state.releasedLeftPos.y += dy;
+        }
+        if (state.releasedRightPos) {
+          state.releasedRightPos.x += dx;
+          state.releasedRightPos.y += dy;
+        }
+
+        clampTargetToStage();
+      }
+
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - state.lastTime) / 1000));
+        state.lastTime = now;
+        stepSimulation(dt);
+        render();
+        requestAnimationFrame(frame);
+      }
+
+      function clampTargetToStage() {
+        const padX = Math.max(76, Math.min(130, state.width * 0.14));
+        const padY = Math.max(72, Math.min(115, state.height * 0.16));
+        const minX = padX;
+        const maxX = Math.max(minX + 40, state.width - padX);
+        const minY = padY;
+        const maxY = Math.max(minY + 40, state.height - padY);
+
+        const targets = [state.targetLeftPos, state.targetRightPos];
+        for (const pt of targets) {
+          if (pt.x < minX) {
+            pt.x = minX;
+          } else if (pt.x > maxX) {
+            pt.x = maxX;
+          }
+          if (pt.y < minY) {
+            pt.y = minY;
+          } else if (pt.y > maxY) {
+            pt.y = maxY;
+          }
+        }
+      }
+
+      // Hallway wall & corridor geometry shared by Run rendering and collision
+      const RUN_HALL_CONFIG = {
+        hallSpan: 720,
+        corridorHalfWidth: 195,
+        wallThickness: 32
+      };
+
+      function getRunCellPattern(gx, gy) {
+        // Keep spawn cell (0, 0) open so player and monsters start with clean maneuvering room
+        if (gx === 0 && gy === 0) {
+          return { type: 'open', n: true, e: true, s: true, w: true };
+        }
+
+        const hash = Math.abs(Math.sin(gx * 127.1 + gy * 311.7 + Math.cos(gx * 73.3 - gy * 199.9)) * 43758.5453) % 1;
+        const hash2 = Math.abs(Math.sin(gx * 269.5 + gy * 183.3) * 29481.123) % 1;
+
+        if (hash < 0.22) {
+          // Open room / plaza with wide entries
+          return { type: 'open', n: true, e: true, s: true, w: true };
+        }
+
+        if (hash < 0.44) {
+          // Dead end with only a single entrance
+          const dirIdx = Math.floor(hash2 * 4) % 4;
+          return {
+            type: 'deadend',
+            n: dirIdx === 0,
+            e: dirIdx === 1,
+            s: dirIdx === 2,
+            w: dirIdx === 3
+          };
+        }
+
+        if (hash < 0.72) {
+          // Loop / corner or T-junction that connects paths into loops
+          const n = ((hash2 * 3.1) % 1) > 0.35;
+          const e = ((hash2 * 5.7) % 1) > 0.35;
+          const s = ((hash2 * 9.1) % 1) > 0.35;
+          const w = ((hash2 * 13.7) % 1) > 0.35;
+          const openCount = (n ? 1 : 0) + (e ? 1 : 0) + (s ? 1 : 0) + (w ? 1 : 0);
+          return {
+            type: 'loop',
+            n: openCount >= 2 ? n : true,
+            e: openCount >= 2 ? e : true,
+            s: openCount >= 2 ? s : false,
+            w: openCount >= 2 ? w : false
+          };
+        }
+
+        // Straight or cross hallway
+        const horizontal = hash2 > 0.5;
+        return {
+          type: 'hall',
+          n: !horizontal || hash2 > 0.85,
+          s: !horizontal || hash2 > 0.85,
+          e: horizontal || hash2 < 0.15,
+          w: horizontal || hash2 < 0.15
+        };
+      }
+
+      function getRunHallWallRects(gx, gy) {
+        const { hallSpan, corridorHalfWidth, wallThickness } = RUN_HALL_CONFIG;
+        const cellX = gx * hallSpan;
+        const cellY = gy * hallSpan;
+        const halfSpan = hallSpan * 0.5;
+        const halfWall = wallThickness * 0.5;
+        const spec = getRunCellPattern(gx, gy);
+        const rects = [];
+
+        if (spec.type === 'open') {
+          // Open space: keep interior wide open and only place small corner posts near cell edges
+          const postSize = wallThickness;
+          const postInset = corridorHalfWidth + postSize;
+          const corners = [
+            [-postInset, -postInset],
+            [postInset - postSize, -postInset],
+            [-postInset, postInset - postSize],
+            [postInset - postSize, postInset - postSize]
+          ];
+          for (const [cxOff, cyOff] of corners) {
+            rects.push({ x: cellX + cxOff, y: cellY + cyOff, w: postSize, h: postSize });
+          }
+          return rects;
+        }
+
+        const segLen = Math.max(24, halfSpan - corridorHalfWidth - halfWall);
+
+        // North wall (top of cell)
+        if (spec.n) {
+          rects.push({ x: cellX - halfSpan, y: cellY - corridorHalfWidth - wallThickness, w: segLen, h: wallThickness });
+          rects.push({ x: cellX + corridorHalfWidth + halfWall, y: cellY - corridorHalfWidth - wallThickness, w: segLen, h: wallThickness });
+        } else {
+          // Closed north wall (forms dead end or loop wall)
+          rects.push({ x: cellX - corridorHalfWidth - halfWall, y: cellY - corridorHalfWidth - wallThickness, w: corridorHalfWidth * 2 + wallThickness, h: wallThickness });
+        }
+
+        // South wall (bottom of cell)
+        if (spec.s) {
+          rects.push({ x: cellX - halfSpan, y: cellY + corridorHalfWidth, w: segLen, h: wallThickness });
+          rects.push({ x: cellX + corridorHalfWidth + halfWall, y: cellY + corridorHalfWidth, w: segLen, h: wallThickness });
+        } else {
+          rects.push({ x: cellX - corridorHalfWidth - halfWall, y: cellY + corridorHalfWidth, w: corridorHalfWidth * 2 + wallThickness, h: wallThickness });
+        }
+
+        // West wall (left of cell)
+        if (spec.w) {
+          rects.push({ x: cellX - corridorHalfWidth - wallThickness, y: cellY - halfSpan, w: wallThickness, h: segLen });
+          rects.push({ x: cellX - corridorHalfWidth - wallThickness, y: cellY + corridorHalfWidth + halfWall, w: wallThickness, h: segLen });
+        } else {
+          rects.push({ x: cellX - corridorHalfWidth - wallThickness, y: cellY - corridorHalfWidth - halfWall, w: wallThickness, h: corridorHalfWidth * 2 + wallThickness });
+        }
+
+        // East wall (right of cell)
+        if (spec.e) {
+          rects.push({ x: cellX + corridorHalfWidth, y: cellY - halfSpan, w: wallThickness, h: segLen });
+          rects.push({ x: cellX + corridorHalfWidth, y: cellY + corridorHalfWidth + halfWall, w: wallThickness, h: segLen });
+        } else {
+          rects.push({ x: cellX + corridorHalfWidth, y: cellY - corridorHalfWidth - halfWall, w: wallThickness, h: corridorHalfWidth * 2 + wallThickness });
+        }
+
+        return rects;
+      }
+
+      function resolveRunWallCollision(posX, posY, radius = 16) {
+        const { hallSpan } = RUN_HALL_CONFIG;
+        const minGx = Math.floor((posX - radius - hallSpan) / hallSpan);
+        const maxGx = Math.floor((posX + radius + hallSpan) / hallSpan);
+        const minGy = Math.floor((posY - radius - hallSpan) / hallSpan);
+        const maxGy = Math.floor((posY + radius + hallSpan) / hallSpan);
+
+        let x = posX;
+        let y = posY;
+
+        for (let pass = 0; pass < 2; pass++) {
+          for (let gx = minGx; gx <= maxGx; gx++) {
+            for (let gy = minGy; gy <= maxGy; gy++) {
+              const rects = getRunHallWallRects(gx, gy);
+              for (let i = 0; i < rects.length; i++) {
+                const r = rects[i];
+                const closestX = Math.max(r.x, Math.min(x, r.x + r.w));
+                const closestY = Math.max(r.y, Math.min(y, r.y + r.h));
+                const dx = x - closestX;
+                const dy = y - closestY;
+                const distSq = dx * dx + dy * dy;
+
+                if (distSq < radius * radius) {
+                  const dist = Math.sqrt(distSq);
+                  if (dist > 0.0001) {
+                    const overlap = radius - dist;
+                    x += (dx / dist) * overlap;
+                    y += (dy / dist) * overlap;
+                  } else {
+                    const leftPen = Math.abs(x - r.x);
+                    const rightPen = Math.abs(r.x + r.w - x);
+                    const topPen = Math.abs(y - r.y);
+                    const botPen = Math.abs(r.y + r.h - y);
+                    const minPen = Math.min(leftPen, rightPen, topPen, botPen);
+                    if (minPen === leftPen) x = r.x - radius;
+                    else if (minPen === rightPen) x = r.x + r.w + radius;
+                    else if (minPen === topPen) y = r.y - radius;
+                    else y = r.y + r.h + radius;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        return { x, y };
+      }
+
+      function spawnRunMonsterPack() {
+        const pack = [];
+        const totalPairs = 6; // 6 Saw Monsters + 6 Grinners + wide map pack
+        const monsterKinds = ['saw', 'claw', 'hammer', 'hollow', 'demon', 'rib'];
+
+        for (let i = 0; i < totalPairs; i++) {
+          const angle = (i / totalPairs) * Math.PI * 2 + 0.65;
+          const dist = 520 + i * 240;
+          const sawPos = resolveRunWallCollision(
+            state.runX + Math.cos(angle) * dist,
+            state.runY + Math.sin(angle) * dist,
+            16
+          );
+          pack.push({
+            kind: 'saw',
+            x: sawPos.x,
+            y: sawPos.y,
+            speed: 156 + i * 7,
+            swingTimer: 0,
+            walkPhase: i * 1.4
+          });
+
+          const clawPos = resolveRunWallCollision(
+            state.runX - Math.cos(angle) * (dist + 160),
+            state.runY - Math.sin(angle) * (dist + 160) + ((i % 2 === 0 ? 1 : -1) * 180),
+            16
+          );
+          pack.push({
+            kind: 'claw',
+            x: clawPos.x,
+            y: clawPos.y,
+            speed: 144 + i * 7,
+            lungeTimer: 0,
+            walkPhase: i * 1.9 + 0.7
+          });
+        }
+
+        const extraKinds = ['hammer', 'hollow', 'demon', 'rib'];
+        for (let k = 0; k < extraKinds.length; k++) {
+          const kind = extraKinds[k];
+          for (let dup = 0; dup < 3; dup++) {
+            const ang = ((k * 3 + dup) / 12) * Math.PI * 2 + 0.45;
+            const d = 560 + dup * 320 + k * 150;
+            const extraPos = resolveRunWallCollision(
+              state.runX + Math.cos(ang) * d,
+              state.runY + Math.sin(ang) * d,
+              16
+            );
+            pack.push({
+              kind,
+              x: extraPos.x,
+              y: extraPos.y,
+              speed: 148 + k * 6 + dup * 8,
+              swingTimer: 0,
+              lungeTimer: 0,
+              walkPhase: k * 1.1 + dup * 2.1
+            });
+          }
+        }
+
+        // Scatter additional monsters across surrounding map cells
+        const { hallSpan } = RUN_HALL_CONFIG;
+        const baseGx = Math.floor(state.runX / hallSpan);
+        const baseGy = Math.floor(state.runY / hallSpan);
+        for (let gx = baseGx - 3; gx <= baseGx + 3; gx++) {
+          for (let gy = baseGy - 3; gy <= baseGy + 3; gy++) {
+            if (Math.abs(gx - baseGx) <= 1 && Math.abs(gy - baseGy) <= 1) continue;
+            const hash = Math.abs(Math.sin(gx * 91.7 + gy * 213.3) * 19283.471) % 1;
+            if (hash < 0.65) {
+              const kind = monsterKinds[Math.abs(gx * 7 + gy * 13) % monsterKinds.length];
+              const jitterX = (Math.abs(Math.cos(gx * 37.1 + gy * 53.9)) - 0.5) * 180;
+              const jitterY = (Math.abs(Math.sin(gx * 61.3 + gy * 29.7)) - 0.5) * 180;
+              const cellPos = resolveRunWallCollision(
+                gx * hallSpan + jitterX,
+                gy * hallSpan + jitterY,
+                16
+              );
+              pack.push({
+                kind,
+                x: cellPos.x,
+                y: cellPos.y,
+                speed: 146 + (Math.abs(gx + gy) % 5) * 8,
+                swingTimer: 0,
+                lungeTimer: 0,
+                walkPhase: (Math.abs(gx * 3 + gy) % 6) * 0.9
+              });
+            }
+          }
+        }
+
+        state.runMonsters = pack;
+      }
+
+      function spawnCustardPickups() {
+        const flavors = [
+          { name: 'Pink Custard', tubby: '#ec4899', bowl: '#f9a8d4', rim: '#be185d' },
+          { name: 'Purple Custard', tubby: '#a855f7', bowl: '#d8b4fe', rim: '#7e22ce' },
+          { name: 'Green Custard', tubby: '#22c55e', bowl: '#86efac', rim: '#15803d' },
+          { name: 'Yellow Custard', tubby: '#eab308', bowl: '#fef08a', rim: '#a16207' }
+        ];
+        const items = [];
+        const { hallSpan } = RUN_HALL_CONFIG;
+        const baseGx = Math.floor(state.runX / hallSpan);
+        const baseGy = Math.floor(state.runY / hallSpan);
+
+        // Place custards across nearby and surrounding map cells
+        for (let gx = baseGx - 3; gx <= baseGx + 3; gx++) {
+          for (let gy = baseGy - 3; gy <= baseGy + 3; gy++) {
+            const hash = Math.abs(Math.sin(gx * 149.2 + gy * 277.8) * 34912.819) % 1;
+            if (gx === baseGx && gy === baseGy || hash < 0.72) {
+              const offX = (Math.abs(Math.sin(gx * 41.7 + gy * 83.1)) - 0.5) * 170;
+              const offY = (Math.abs(Math.cos(gx * 59.3 + gy * 19.7)) - 0.5) * 170;
+              const safe = resolveRunWallCollision(gx * hallSpan + offX, gy * hallSpan + offY, 16);
+              const flv = flavors[Math.abs(gx * 5 + gy * 11) % flavors.length];
+              items.push({
+                x: safe.x,
+                y: safe.y,
+                bobPhase: (Math.abs(gx * 2 + gy * 4) % 8) * 0.75,
+                collected: false,
+                flavor: flv
+              });
+            }
+          }
+        }
+
+        state.custards = items;
+      }
+
+      function stepSimulation(dt) {
+        const pulling = isPullingApart();
+
+        if (state.speedBoostTimer > 0) {
+          state.speedBoostTimer = Math.max(0, state.speedBoostTimer - dt);
+        }
+
+        if (state.punchAnimTimer > 0) {
+          state.punchAnimTimer = Math.max(0, state.punchAnimTimer - dt);
+        }
+        if (state.punchImpact) {
+          state.punchImpact.life -= dt;
+          if (state.punchImpact.life <= 0) {
+            state.punchImpact = null;
+          }
+        }
+
+        if (state.explodedTimer > 0) {
+          state.punchBoostTension = 0;
+          state.explodedTimer = Math.max(0, state.explodedTimer - dt);
+          if (state.deathAnimTimer > 0) {
+            state.deathAnimTimer = Math.max(0, state.deathAnimTimer - dt);
+          }
+          if (state.explodedTimer === 0) {
+            state.snappedCooldown = 0;
+            state.tension = 0;
+            state.explosionTriggered = false;
+            state.deathAnimTimer = 0;
+            state.speedBoostTimer = 0;
+            state.armBrokenOff = false;
+            state.debris = state.debris.filter((d) => d.kind !== 'arm');
+            state.monkeMood = 'idle';
+            if (state.actionMode === 'run') {
+              state.sawMonster.active = true;
+              state.sawMonster.x = state.runX + 680;
+              state.sawMonster.y = state.runY - 190;
+              state.sawMonster.swingTimer = 0;
+              state.clawMonster.active = true;
+              state.clawMonster.x = state.runX - 720;
+              state.clawMonster.y = state.runY + 210;
+              state.clawMonster.lungeTimer = 0;
+              spawnRunMonsterPack();
+              setStatus('You respawned! Keep running from the monster pack!', 'warn');
+            } else {
+              setStatus('Monke reformed! Tap him while idle to build tension or pull apart to split.', 'info');
+            }
+          }
+        } else if (state.snappedCooldown > 0) {
+          state.snappedCooldown = Math.max(0, state.snappedCooldown - dt);
+          if (!state.snappedLocked && state.tension < 100) {
+            const snapReturn = Math.min(1, dt * 11);
+            state.targetLeftPos.x += (state.anchor.x - state.targetLeftPos.x) * snapReturn;
+            state.targetLeftPos.y += (state.anchor.y - state.targetLeftPos.y) * snapReturn;
+            state.targetRightPos.x += (state.anchor.x - state.targetRightPos.x) * snapReturn;
+            state.targetRightPos.y += (state.anchor.y - state.targetRightPos.y) * snapReturn;
+            state.tension = Math.max(0, state.tension - 75 * dt);
+          }
+          if (state.snappedCooldown === 0) {
+            if (state.snappedLocked || state.tension >= 100) {
+              state.snappedLocked = true;
+              state.staysApart = true;
+              state.tension = 100;
+              state.monkeMood = 'snapped';
+              setStatus('100% tension! Monke stays locked open — keep holding or dragging anytime.', 'good');
+            } else {
+              state.torsoTear = 0;
+              state.staysApart = false;
+              state.releasedLeftPos = null;
+              state.releasedRightPos = null;
+              state.releasedSep = 0;
+              state.monkeMood = 'idle';
+              state.tension = 0;
+              setStatus('Monke reset! Put two thumbs on each side and pull apart.', 'info');
+            }
+          }
+        } else if (state.pointers.size === 0) {
+          if (state.snappedLocked || state.tension >= 100) {
+            state.snappedLocked = true;
+            state.staysApart = true;
+            state.tension = 100;
+            state.targetLeftPos.x = state.leftPos.x;
+            state.targetLeftPos.y = state.leftPos.y;
+            state.targetRightPos.x = state.rightPos.x;
+            state.targetRightPos.y = state.rightPos.y;
+            state.monkeMood = 'snapped';
+          } else if (state.staysApart && state.releasedLeftPos && state.releasedRightPos) {
+            state.targetLeftPos.x = state.releasedLeftPos.x;
+            state.targetLeftPos.y = state.releasedLeftPos.y;
+            state.targetRightPos.x = state.releasedRightPos.x;
+            state.targetRightPos.y = state.releasedRightPos.y;
+            // Hold released tension at 18% while the halves stay partially apart
+            state.tension = 18;
+            if (state.monkeMood !== 'idle') {
+              state.monkeMood = 'pulled';
+            }
+          } else {
+            state.targetLeftPos.x = state.anchor.x;
+            state.targetLeftPos.y = state.anchor.y;
+            state.targetRightPos.x = state.anchor.x;
+            state.targetRightPos.y = state.anchor.y;
+
+            if (state.actionMode === 'punch' && (state.punchBoostTension || 0) > 0) {
+              // Drain punch tension slowly and preserve full climb up to 100%
+              state.punchBoostTension = Math.max(0, state.punchBoostTension - 1.8 * dt);
+              state.tension = Math.max(state.tension, state.punchBoostTension);
+              if (state.tension <= 0) {
+                state.tension = 0;
+                state.monkeMood = 'idle';
+              }
+            } else if (state.tension > 0) {
+              const decayRate = state.actionMode === 'punch' ? 1.8 : 8;
+              state.tension = Math.max(0, state.tension - decayRate * dt);
+              if (state.tension <= 0) {
+                state.tension = 0;
+                state.monkeMood = 'idle';
+              }
+            } else {
+              state.tension = 0;
+              state.monkeMood = 'idle';
+            }
+          }
+        } else if (!pulling) {
+          state.targetLeftPos.x = state.anchor.x;
+          state.targetLeftPos.y = state.anchor.y;
+          state.targetRightPos.x = state.anchor.x;
+          state.targetRightPos.y = state.anchor.y;
+          const decayRate = state.actionMode === 'punch' ? 2.5 : 38;
+          state.tension = Math.max(0, state.tension - decayRate * dt);
+          if (state.tension < 5 && state.monkeMood !== 'idle') {
+            state.monkeMood = 'idle';
+            state.tension = 0;
+          }
+        }
+
+        clampTargetToStage();
+
+        const followRate = state.pointers.size > 0 ? 36 : 26;
+        const lerpFactor = Math.min(1, dt * followRate);
+        state.leftPos.x += (state.targetLeftPos.x - state.leftPos.x) * lerpFactor;
+        state.leftPos.y += (state.targetLeftPos.y - state.leftPos.y) * lerpFactor;
+        state.rightPos.x += (state.targetRightPos.x - state.rightPos.x) * lerpFactor;
+        state.rightPos.y += (state.targetRightPos.y - state.rightPos.y) * lerpFactor;
+
+        if (state.snappedLocked || state.tension >= 100) {
+          state.snappedLocked = true;
+          state.staysApart = true;
+          state.tension = 100;
+          state.releasedSep = Math.max(state.releasedSep, Math.hypot(state.rightPos.x - state.leftPos.x, state.rightPos.y - state.leftPos.y));
+        }
+
+        const apartDist = Math.hypot(state.rightPos.x - state.leftPos.x, state.rightPos.y - state.leftPos.y);
+        const center = getPullCenter();
+
+        if (state.actionMode === 'pull' && state.pointers.size > 0 && state.snappedCooldown <= 0 && apartDist > 8) {
+          state.staysApart = true;
+          const dualThumbBonus = state.pointers.size >= 2 ? 1.35 : 1.05;
+          const stretchFactor = Math.min(2.8, (1 + apartDist / 135) * dualThumbBonus);
+          state.torsoTear = Math.min(1, state.torsoTear + (0.14 + apartDist * 0.0018) * dualThumbBonus * dt);
+
+          const gainPerSec = (18 + apartDist * 0.28) * stretchFactor * (1 + state.torsoTear * 1.4);
+          state.ripAccumulator += gainPerSec * dt;
+          state.currentRipPoints = Math.max(1, Math.floor(state.ripAccumulator));
+          if (state.currentRipPoints > state.bestRipPoints) {
+            state.bestRipPoints = state.currentRipPoints;
+          }
+
+          // Tension scales strictly with pull distance (goes up as you pull farther, down as pieces get closer)
+          const maxPullDist = Math.max(120, Math.min(340, state.width * 0.56));
+          const distTension = Math.min(100, Math.max(0, ((apartDist - 8) / (maxPullDist - 8)) * 100));
+          if (!state.snappedLocked) {
+            state.tension = distTension;
+          }
+          state.monkeMood = state.tension >= 100 ? 'snapped' : (state.tension > 72 ? 'panic' : 'pulled');
+
+          state.ripSoundTimer -= dt;
+          if (state.ripSoundTimer <= 0) {
+            state.ripSoundTimer = 0.14;
+            AudioFX.playRip(Math.min(1, apartDist / 200));
+            const dripCol = state.cheeseSkin.id === 'gore'
+              ? (Math.random() < 0.7 ? '#dc2626' : '#7f1d1d')
+              : state.cheeseColor.main;
+            const dripX = center.x + (Math.random() - 0.5) * Math.max(20, apartDist * 0.6);
+            const dripY = center.y + (Math.random() - 0.5) * 28;
+            spawnBurst(dripX, dripY, dripCol, 2);
+          }
+
+          if (state.tension >= 100 && !state.snappedLocked) {
+            const coinAward = 200;
+            state.bankedPoints += coinAward;
+            if (coinAward > state.bestRipPoints) {
+              state.bestRipPoints = coinAward;
+            }
+            state.tension = 100;
+            state.snappedLocked = true;
+            state.staysApart = true;
+            state.releasedSep = Math.max(state.releasedSep, apartDist);
+            state.releasedLeftPos = { x: state.leftPos.x, y: state.leftPos.y };
+            state.releasedRightPos = { x: state.rightPos.x, y: state.rightPos.y };
+            state.currentRipPoints = 0;
+            state.ripAccumulator = 0;
+            state.torsoTear = 1;
+            state.monkeMood = 'snapped';
+            state.snappedCooldown = 0.35;
+            state.cheeseFallOffset = 0;
+            state.cheeseFallVel = 0;
+            state.cheeseJiggleOffset = 0;
+            state.cheeseJiggleVel = 0;
+
+            AudioFX.playSnap();
+            const burstColor = state.cheeseSkin.id === 'gore' ? '#dc2626' : state.cheeseColor.main;
+            spawnBurst(center.x, center.y, burstColor, 32);
+            spawnBurst(center.x, center.y, '#34d399', 14);
+            addFloatingText(
+              center.x,
+              center.y - 24,
+              `100% TENSION! +${coinAward} COINS`,
+              '#fde047'
+            );
+            setStatus(`100% Snap Tension! +${coinAward} coins — Monke is still alive!`, 'good');
+          }
+        } else if (state.actionMode === 'punch' && state.tension >= 100 && !state.explosionTriggered && state.explodedTimer <= 0 && state.snappedCooldown <= 0) {
+          triggerMonkeExplosion();
+        } else if (state.actionMode === 'run' && state.snappedCooldown <= 0 && state.explodedTimer <= 0) {
+          if (!Array.isArray(state.custards) || state.custards.filter((c) => !c.collected).length < 18) {
+            state.custardSpawnTimer += dt;
+            if (state.custardSpawnTimer >= 1.4) {
+              state.custardSpawnTimer = 0;
+              const flavors = [
+                { name: 'Pink Custard', tubby: '#ec4899', bowl: '#f9a8d4', rim: '#be185d' },
+                { name: 'Purple Custard', tubby: '#a855f7', bowl: '#d8b4fe', rim: '#7e22ce' },
+                { name: 'Green Custard', tubby: '#22c55e', bowl: '#86efac', rim: '#15803d' },
+                { name: 'Yellow Custard', tubby: '#eab308', bowl: '#fef08a', rim: '#a16207' }
+              ];
+              const ang = Math.random() * Math.PI * 2;
+              const d = 160 + Math.random() * 980;
+              const safePos = resolveRunWallCollision(state.runX + Math.cos(ang) * d, state.runY + Math.sin(ang) * d, 16);
+              if (!Array.isArray(state.custards)) state.custards = [];
+              state.custards.push({
+                x: safePos.x,
+                y: safePos.y,
+                bobPhase: Math.random() * Math.PI * 2,
+                collected: false,
+                flavor: flavors[Math.floor(Math.random() * flavors.length)]
+              });
+            }
+          }
+
+          if (Array.isArray(state.runMonsters) && state.runMonsters.length < 28) {
+            const kinds = ['saw', 'claw', 'hammer', 'hollow', 'demon', 'rib'];
+            const ang = Math.random() * Math.PI * 2;
+            const d = 620 + Math.random() * 880;
+            const safeM = resolveRunWallCollision(state.runX + Math.cos(ang) * d, state.runY + Math.sin(ang) * d, 16);
+            const pickedKind = kinds[Math.floor(Math.random() * kinds.length)];
+            state.runMonsters.push({
+              kind: pickedKind,
+              x: safeM.x,
+              y: safeM.y,
+              speed: 146 + Math.random() * 26,
+              swingTimer: 0,
+              lungeTimer: 0,
+              walkPhase: Math.random() * Math.PI * 2
+            });
+          }
+
+          let moveX = 0;
+          let moveY = 0;
+          if (state.runActive) {
+            moveX = state.runVx;
+            moveY = state.runVy;
+          } else if (state.keysDown) {
+            if (state.keysDown.has('ArrowLeft') || state.keysDown.has('KeyA')) moveX -= 1;
+            if (state.keysDown.has('ArrowRight') || state.keysDown.has('KeyD')) moveX += 1;
+            if (state.keysDown.has('ArrowUp') || state.keysDown.has('KeyW')) moveY -= 1;
+            if (state.keysDown.has('ArrowDown') || state.keysDown.has('KeyS')) moveY += 1;
+          }
+
+          const moveMag = Math.hypot(moveX, moveY);
+          if (moveMag > 0.01) {
+            const nx = moveX / moveMag;
+            const ny = moveY / moveMag;
+            const boostActive = state.speedBoostTimer > 0;
+            const runSpeed = boostActive ? 430 : 260;
+            state.runPhase += dt * (boostActive ? 24 : 16);
+            const nextPos = resolveRunWallCollision(
+              state.runX + nx * runSpeed * dt,
+              state.runY + ny * runSpeed * dt,
+              15
+            );
+            state.runX = nextPos.x;
+            state.runY = nextPos.y;
+
+            if (Array.isArray(state.custards)) {
+              for (let cIdx = 0; cIdx < state.custards.length; cIdx++) {
+                const c = state.custards[cIdx];
+                if (c.collected) continue;
+                if (Math.hypot(state.runX - c.x, state.runY - c.y) <= 32) {
+                  c.collected = true;
+                  state.speedBoostTimer = 10;
+                  AudioFX.playBank();
+                  spawnBurst(state.anchor.x, state.anchor.y - 16, c.flavor.bowl, 18);
+                  spawnBurst(state.anchor.x, state.anchor.y - 16, c.flavor.tubby, 12);
+                  addFloatingText(state.anchor.x, state.anchor.y - 38, 'CUSTARD SPEED BOOST! (10s)', c.flavor.bowl);
+                  setStatus(`${c.flavor.name} eaten! 10s speed boost active!`, 'good');
+                }
+              }
+            }
+            if (Math.abs(nx) > 0.08) {
+              state.runDir = nx < 0 ? -1 : 1;
+            }
+            state.tension = Math.min(100, state.tension + 2.2 * dt);
+            state.ripAccumulator += 28 * dt;
+            state.currentRipPoints = Math.max(1, Math.floor(state.ripAccumulator));
+            if (state.currentRipPoints > state.bestRipPoints) {
+              state.bestRipPoints = state.currentRipPoints;
+            }
+            state.monkeMood = state.tension >= 100 ? 'snapped' : (state.tension > 72 ? 'panic' : 'pulled');
+            if (state.tension >= 100 && !state.runTensionRewarded) {
+              state.runTensionRewarded = true;
+              state.runPostMaxTimer = 0;
+              const runReward = 2000;
+              state.bankedPoints += runReward;
+              if (runReward > state.bestRipPoints) {
+                state.bestRipPoints = runReward;
+              }
+              state.tension = 100;
+              state.currentRipPoints = 0;
+              state.ripAccumulator = 0;
+              AudioFX.playBank();
+              spawnBurst(state.anchor.x, state.anchor.y - 16, '#fde047', 24);
+              addFloatingText(state.anchor.x, state.anchor.y - 36, `+${runReward} COINS!`, '#fde047');
+              setStatus(`100% tension in Run! +${runReward} coins — keep running!`, 'good');
+            } else if (state.tension >= 100 && state.runTensionRewarded) {
+              state.tension = 100;
+              state.runPostMaxTimer += dt;
+              if (state.runPostMaxTimer >= 30) {
+                state.runPostMaxTimer -= 30;
+                const recurringReward = 100;
+                state.bankedPoints += recurringReward;
+                if (recurringReward > state.bestRipPoints) {
+                  state.bestRipPoints = recurringReward;
+                }
+                state.runPostMaxTimer = 0;
+                AudioFX.playBank();
+                spawnBurst(state.anchor.x, state.anchor.y - 16, '#fde047', 16);
+                addFloatingText(state.anchor.x, state.anchor.y - 34, `+${recurringReward} COINS!`, '#fde047');
+                setStatus(`+100 coins for 30s at 100% tension in Run!`, 'good');
+              }
+            }
+          }
+
+          // Saw Monster & multiplied monster pack pursuit in Run mode
+          if (state.explodedTimer <= 0 && state.snappedCooldown <= 0) {
+            if (!state.sawMonster.active) {
+              state.sawMonster.active = true;
+              state.sawMonster.x = state.runX + 680;
+              state.sawMonster.y = state.runY - 190;
+            }
+            if (!state.clawMonster.active) {
+              state.clawMonster.active = true;
+              state.clawMonster.x = state.runX - 720;
+              state.clawMonster.y = state.runY + 210;
+            }
+            if (!Array.isArray(state.runMonsters) || state.runMonsters.length < 10) {
+              spawnRunMonsterPack();
+            }
+
+            const activeMonsters = [
+              {
+                kind: 'saw',
+                x: state.sawMonster.x,
+                y: state.sawMonster.y,
+                speed: 165,
+                walkPhase: state.sawMonster.walkPhase,
+                setPos: (nx, ny) => { state.sawMonster.x = nx; state.sawMonster.y = ny; },
+                setPhase: (p) => { state.sawMonster.walkPhase = p; },
+                setAttack: (a) => { state.sawMonster.swingTimer = a; }
+              },
+              {
+                kind: 'claw',
+                x: state.clawMonster.x,
+                y: state.clawMonster.y,
+                speed: 152,
+                walkPhase: state.clawMonster.walkPhase,
+                setPos: (nx, ny) => { state.clawMonster.x = nx; state.clawMonster.y = ny; },
+                setPhase: (p) => { state.clawMonster.walkPhase = p; },
+                setAttack: (a) => { state.clawMonster.lungeTimer = a; }
+              },
+              ...state.runMonsters.map((m) => ({
+                kind: m.kind,
+                x: m.x,
+                y: m.y,
+                speed: m.speed,
+                walkPhase: m.walkPhase,
+                setPos: (nx, ny) => { m.x = nx; m.y = ny; },
+                setPhase: (p) => { m.walkPhase = p; },
+                setAttack: (a) => {
+                  m.swingTimer = a;
+                  m.lungeTimer = a;
+                }
+              }))
+            ];
+
+            for (let idx = 0; idx < activeMonsters.length; idx++) {
+              const mon = activeMonsters[idx];
+              const dx = state.runX - mon.x;
+              const dy = state.runY - mon.y;
+              const dist = Math.hypot(dx, dy);
+
+              // Gentle outward spacing force so nearby monsters fan out around halls instead of stacking
+              let spreadX = 0;
+              let spreadY = 0;
+              for (let j = 0; j < activeMonsters.length; j++) {
+                if (j === idx) continue;
+                const other = activeMonsters[j];
+                const ox = mon.x - other.x;
+                const oy = mon.y - other.y;
+                const oDist = Math.hypot(ox, oy);
+                const minSep = 150;
+                if (oDist > 0.001 && oDist < minSep) {
+                  const push = (minSep - oDist) / minSep;
+                  spreadX += (ox / oDist) * push * 115;
+                  spreadY += (oy / oDist) * push * 115;
+                }
+              }
+
+              if (dist > 4 || Math.hypot(spreadX, spreadY) > 0.01) {
+                const chaseX = dist > 4 ? (dx / dist) * mon.speed : 0;
+                const chaseY = dist > 4 ? (dy / dist) * mon.speed : 0;
+                const resolved = resolveRunWallCollision(
+                  mon.x + (chaseX + spreadX) * dt,
+                  mon.y + (chaseY + spreadY) * dt,
+                  16
+                );
+                mon.setPos(resolved.x, resolved.y);
+                mon.setPhase(mon.walkPhase + dt * (mon.kind === 'saw' ? 11 : 10));
+              }
+
+              if (dist < 122) {
+                mon.setAttack(dt * 14);
+                if (Math.random() < 0.25) {
+                  const sx = state.anchor.x + (mon.x - state.runX) * 0.5;
+                  const sy = state.anchor.y - 16 + (mon.y - state.runY) * 0.5;
+                  spawnBurst(sx, sy, mon.kind === 'demon' ? '#ef4444' : '#991b1b', 2);
+                }
+              } else {
+                mon.setAttack(0);
+              }
+
+              let caught = false;
+              if (mon.kind === 'saw') {
+                caught = dist <= 42;
+              } else {
+                const reachX = (state.runX >= mon.x ? 1 : -1) * 14;
+                const reachY = 12;
+                const clawDist = Math.hypot(state.runX - (mon.x + reachX), state.runY - (mon.y + reachY));
+                caught = clawDist <= 30;
+              }
+
+              if (caught && !state.explosionTriggered) {
+                state.sawMonsterCaughtPlayer = true;
+                state.killerKind = mon.kind || 'saw';
+                state.deathAnimTimer = state.deathAnimDuration;
+                state.deathPos = { x: state.anchor.x, y: state.anchor.y - 12 };
+                mon.setAttack(3.2);
+                spawnBurst(state.anchor.x, state.anchor.y - 16, '#dc2626', 26);
+                addFloatingText(state.anchor.x, state.anchor.y - 44, 'LOST! -2000 COINS', '#f87171');
+                triggerMonkeExplosion();
+                state.explodedTimer = state.deathAnimDuration;
+                state.snappedCooldown = state.deathAnimDuration;
+                break;
+              }
+            }
+          }
+        }
+
+        if (state.tension < 100) {
+          state.explosionTriggered = false;
+          state.runTensionRewarded = false;
+          state.runPostMaxTimer = 0;
+        }
+        // Keep cheese pull strands anchored directly on Monke instead of dropping down
+        state.cheeseFallOffset = 0;
+        state.cheeseFallVel = 0;
+        state.cheeseJiggleOffset = 0;
+        state.cheeseJiggleVel = 0;
+
+        updateEffects(dt);
+        updateHUD();
+      }
+
+      function scaleForStage() {
+        return Math.max(0.72, Math.min(1.18, Math.min(state.width / 760, state.height / 440)));
+      }
+
+      function spawnBurst(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 55 + Math.random() * 195;
+          const life = 0.35 + Math.random() * 0.45;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 65,
+            size: 2.5 + Math.random() * 4,
+            color,
+            alpha: 1,
+            life,
+            maxLife: life
+          });
+        }
+      }
+
+      function spawnBrokenArmDebris(sideDir, baseScale) {
+        const armX = state.anchor.x + sideDir * 41 * baseScale;
+        const armY = state.anchor.y + 18 * baseScale;
+        state.debris.push({
+          kind: 'arm',
+          armSide: sideDir,
+          x: armX,
+          y: armY,
+          vx: sideDir * (135 + Math.random() * 90),
+          vy: -175 - Math.random() * 60,
+          angle: sideDir * 0.25,
+          vAngle: sideDir * (7 + Math.random() * 5),
+          scale: 1,
+          alpha: 1,
+          life: 999,
+          maxLife: 999
+        });
+      }
+
+      function spawnExplosionDebris(x, y) {
+        const types = ['guts', 'rib', 'tooth'];
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const kind = types[i % types.length];
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 110 + Math.random() * 250;
+          state.debris.push({
+            kind,
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 95,
+            angle: Math.random() * Math.PI * 2,
+            vAngle: (Math.random() - 0.5) * 14,
+            scale: 0.85 + Math.random() * 0.45,
+            alpha: 1,
+            life: 1.35 + Math.random() * 0.55,
+            maxLife: 1.9
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color = '#fde047') {
+        state.floatingTexts.push({
+          x,
+          y,
+          vy: -48,
+          text,
+          color,
+          alpha: 1,
+          life: 0.95,
+          maxLife: 0.95
+        });
+      }
+
+      function updateEffects(dt) {
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          p.vy += 320 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.alpha = Math.max(0, p.life / p.maxLife);
+        }
+
+        const floorY = state.height - 10;
+        for (let i = state.debris.length - 1; i >= 0; i--) {
+          const d = state.debris[i];
+          if (d.kind !== 'arm') {
+            d.life -= dt;
+            if (d.life <= 0) {
+              state.debris.splice(i, 1);
+              continue;
+            }
+          }
+          d.vy += 520 * dt;
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          d.angle += d.vAngle * dt;
+
+          if (d.x < 14) {
+            d.x = 14;
+            d.vx = Math.abs(d.vx) * 0.65;
+          } else if (d.x > state.width - 14) {
+            d.x = state.width - 14;
+            d.vx = -Math.abs(d.vx) * 0.65;
+          }
+
+          if (d.y > floorY) {
+            d.y = floorY;
+            d.vy = -Math.abs(d.vy) * 0.42;
+            d.vx *= 0.78;
+            d.vAngle *= 0.7;
+          }
+
+          d.alpha = Math.min(1, d.life / (d.maxLife * 0.35));
+        }
+
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.life -= dt;
+          if (ft.life <= 0) {
+            state.floatingTexts.splice(i, 1);
+            continue;
+          }
+          ft.y += ft.vy * dt;
+          ft.alpha = Math.min(1, (ft.life / ft.maxLife) * 1.3);
+        }
+      }
+
+      function updateHUD() {
+        ui.bankedScore.textContent = String(state.bankedPoints);
+        ui.currentRip.textContent = String(state.currentRipPoints);
+        ui.bestRip.textContent = String(state.bestRipPoints);
+
+        const clampedTension = Math.max(0, Math.min(100, Math.round(state.tension)));
+        ui.tensionLabel.textContent = `${clampedTension}%`;
+        ui.tensionBar.style.width = `${clampedTension}%`;
+
+        ui.bankBtn.disabled = state.currentRipPoints <= 0 || state.snappedCooldown > 0 || state.explodedTimer > 0;
+        if (ui.modeBtn) {
+          ui.modeBtn.textContent = state.actionMode === 'pull'
+            ? 'Mode: Pull'
+            : (state.actionMode === 'punch' ? 'Mode: Punch' : 'Mode: Run');
+        }
+
+        const moodMap = {
+          idle: { label: 'IDLE', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
+          pulled: { label: 'SPLITTING', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
+          panic: { label: 'NEAR SNAP', cls: 'bg-lime-500/20 text-lime-300 border-lime-500/30' },
+          snapped: { label: 'SNAPPED +PTS', cls: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40' },
+          exploded: { label: 'EXPLODED!', cls: 'bg-rose-500/25 text-rose-200 border-rose-400/40' }
+        };
+        const mood = moodMap[state.monkeMood] || moodMap.idle;
+        ui.moodBadge.textContent = mood.label;
+        ui.moodBadge.className = `shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold border ${mood.cls}`;
+      }
+
+      // ==========================================
+      // 9. RENDERING (SPLIT TORSO + CHEESE/GORE)
+      // ==========================================
+      function render() {
+        ctx.clearRect(0, 0, state.width, state.height);
+
+        ctx.save();
+
+        const isInfiniteRun = state.actionMode === 'run';
+        const camX = isInfiniteRun ? state.runX : 0;
+        const camY = isInfiniteRun ? state.runY : 0;
+        const scale = Math.max(0.72, Math.min(1.18, Math.min(state.width / 760, state.height / 440)));
+
+        if (isInfiniteRun) {
+          drawRunHallways(camX, camY);
+          drawRunCustards(camX, camY, scale);
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        const gridSize = 36;
+        const startX = (((state.width * 0.5 - camX) % gridSize) + gridSize) % gridSize;
+        const startY = (((state.height * 0.5 - camY) % gridSize) + gridSize) % gridSize;
+        for (let x = startX; x < state.width; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, state.height);
+          ctx.stroke();
+        }
+        for (let y = startY; y < state.height; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(state.width, y);
+          ctx.stroke();
+        }
+
+        if (isInfiniteRun) {
+          const cellSize = 360;
+          const minCol = Math.floor((camX - state.width * 0.65) / cellSize);
+          const maxCol = Math.ceil((camX + state.width * 0.65) / cellSize);
+          const minRow = Math.floor((camY - state.height * 0.65) / cellSize);
+          const maxRow = Math.ceil((camY + state.height * 0.65) / cellSize);
+
+          ctx.save();
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let gx = minCol; gx <= maxCol; gx++) {
+            for (let gy = minRow; gy <= maxRow; gy++) {
+              const worldX = gx * cellSize;
+              const worldY = gy * cellSize;
+              const screenX = state.width * 0.5 + (worldX - camX);
+              const screenY = state.height * 0.5 + (worldY - camY);
+
+              ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+              ctx.beginPath();
+              ctx.arc(screenX, screenY, 3, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+              ctx.fillText(`${gx}, ${gy}`, screenX, screenY + 13);
+            }
+          }
+
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.7)';
+          ctx.font = '700 12px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`POS: (${Math.round(state.runX)}, ${Math.round(state.runY)}) — DRAG ANYWHERE OR WASD/ARROWS`, 16, 26);
+          ctx.restore();
+        } else if (state.pointers.size === 0 && state.snappedCooldown <= 0 && state.explodedTimer <= 0) {
+          // Thumb zone hints when idle
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.font = '600 12px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('LEFT THUMB', 16, 26);
+          ctx.textAlign = 'right';
+          ctx.fillText('RIGHT THUMB', state.width - 16, 26);
+        }
+
+        const shakeMag = state.explodedTimer <= 0 && state.tension > 20 ? ((state.tension - 20) / 80) * 5 * scale : 0;
+        const shakeX = shakeMag > 0 ? (Math.random() - 0.5) * 2 * shakeMag : 0;
+        const shakeY = shakeMag > 0 ? (Math.random() - 0.5) * 2 * shakeMag : 0;
+        const runOffsetX = 0;
+        const runBobY = state.actionMode === 'run' && state.runActive ? -Math.abs(Math.sin(state.runPhase)) * 12 * scale : 0;
+        const leftX = state.leftPos.x + shakeX + runOffsetX;
+        const leftY = state.leftPos.y + shakeY + runBobY;
+        const rightX = state.rightPos.x + shakeX + runOffsetX;
+        const rightY = state.rightPos.y + shakeY + runBobY;
+        const sep = Math.hypot(rightX - leftX, rightY - leftY);
+        const center = getPullCenter();
+
+        // Draw Saw Monster and Pale Claw Monster in Run mode
+        if (isInfiniteRun && state.sawMonster.active) {
+          const monScreenX = state.width * 0.5 + (state.sawMonster.x - camX);
+          const monScreenY = state.height * 0.54 + (state.sawMonster.y - camY);
+          drawSawMonster(monScreenX, monScreenY, scale * 0.94, state.sawMonster.swingTimer, state.sawMonster.walkPhase);
+        }
+        if (isInfiniteRun && state.clawMonster.active) {
+          const clawScreenX = state.width * 0.5 + (state.clawMonster.x - camX);
+          const clawScreenY = state.height * 0.54 + (state.clawMonster.y - camY);
+          drawClawMonster(clawScreenX, clawScreenY, scale * 0.94, state.clawMonster.lungeTimer, state.clawMonster.walkPhase);
+        }
+        if (isInfiniteRun && Array.isArray(state.runMonsters)) {
+          for (let i = 0; i < state.runMonsters.length; i++) {
+            const rm = state.runMonsters[i];
+            const msx = state.width * 0.5 + (rm.x - camX);
+            const msy = state.height * 0.54 + (rm.y - camY);
+            if (msx < -120 || msx > state.width + 120 || msy < -120 || msy > state.height + 120) continue;
+            if (rm.kind === 'saw') {
+              drawSawMonster(msx, msy, scale * 0.88, rm.swingTimer || 0, rm.walkPhase || 0);
+            } else if (rm.kind === 'claw') {
+              drawClawMonster(msx, msy, scale * 0.88, rm.lungeTimer || 0, rm.walkPhase || 0);
+            } else if (rm.kind === 'hammer') {
+              drawHammerMonster(msx, msy, scale * 0.88, rm, rm.swingTimer || 0, rm.walkPhase || 0);
+            } else if (rm.kind === 'hollow') {
+              drawHollowMonster(msx, msy, scale * 0.88, rm, rm.lungeTimer || 0, rm.walkPhase || 0);
+            } else if (rm.kind === 'demon') {
+              drawDemonMonster(msx, msy, scale * 0.88, rm, rm.lungeTimer || 0, rm.walkPhase || 0);
+            } else if (rm.kind === 'rib') {
+              drawRibMonster(msx, msy, scale * 0.88, rm, rm.lungeTimer || 0, rm.walkPhase || 0);
+            }
+          }
+        }
+
+        // Draw Left & Right halves split cleanly down the middle unless exploded
+        if (state.explodedTimer <= 0) {
+          if (state.actionMode === 'run') {
+            const runScale = scale * 0.52;
+            drawRunSpriteMonke('left', leftX, leftY, runScale);
+            drawRunSpriteMonke('right', rightX, rightY, runScale);
+          } else {
+            drawUnifiedMonkeHalf('left', leftX, leftY, scale);
+            drawUnifiedMonkeHalf('right', rightX, rightY, scale);
+          }
+        } else if (state.deathAnimTimer > 0) {
+          drawRunDeathAnimation(scale);
+        } else if (state.explosionTriggered) {
+          ctx.save();
+          ctx.font = `700 ${Math.round(34 * scale)}px Fredoka, Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 6 * scale;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+          ctx.strokeText('WON', state.anchor.x, state.anchor.y - 36 * scale);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText('WON', state.anchor.x, state.anchor.y - 36 * scale);
+          ctx.restore();
+        }
+
+        // Draw fist / impact effect in Punch mode
+        if (state.punchImpact && state.punchAnimTimer > 0) {
+          const imp = state.punchImpact;
+          const progress = 1 - state.punchAnimTimer / 0.22;
+          const fistOffsetX = -imp.side * (1 - progress) * 44 * scale;
+          const fistX = imp.x + fistOffsetX;
+          const fistY = imp.y;
+          const isGore = state.cheeseSkin.id === 'gore';
+          const isNeon = state.cheeseSkin.id === 'neon-goo';
+          const isSwiss = state.cheeseSkin.id === 'swiss-holes';
+          const skinFill = isGore ? '#dc2626' : (isNeon ? state.cheeseColor.light : state.cheeseColor.main);
+
+          ctx.save();
+          if (isNeon) {
+            ctx.shadowColor = state.cheeseColor.main;
+            ctx.shadowBlur = 14 * scale;
+          }
+          ctx.strokeStyle = isGore ? 'rgba(220, 38, 38, 0.9)' : skinFill;
+          ctx.lineWidth = 3 * scale;
+          ctx.beginPath();
+          ctx.arc(imp.x, imp.y, (12 + progress * 22) * scale, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(fistX, fistY);
+          ctx.rotate(imp.side * 0.45);
+          ctx.fillStyle = skinFill;
+          ctx.strokeStyle = isGore ? '#7f1d1d' : state.cheeseColor.dark;
+          ctx.lineWidth = 3 * scale;
+          ctx.beginPath();
+          ctx.roundRect(-14 * scale, -11 * scale, 28 * scale, 22 * scale, 8 * scale);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+        }
+
+        // Draw stretchy cheese / gore bridge connecting the split halves
+        if (state.explodedTimer <= 0 && (state.actionMode === 'pull' && (sep > 4 || state.torsoTear > 0.01))) {
+          drawCheeseBridge(leftX, leftY, rightX, rightY, center.x, center.y, Math.max(sep, 18), scale);
+        }
+
+        // Draw exploded debris (broken arm, ribs, teeth, guts)
+        for (let i = 0; i < state.debris.length; i++) {
+          drawExplosionDebrisPiece(state.debris[i], scale);
+        }
+
+        // Draw active pointer indicators & pull guide line
+        if (state.pointers.size > 0) {
+          if (state.pointers.size >= 2) {
+            const pts = Array.from(state.pointers.values());
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            ctx.lineTo(pts[1].x, pts[1].y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          for (const ptr of state.pointers.values()) {
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(ptr.x, ptr.y, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // Draw floating score / snap callouts
+        for (let i = 0; i < state.floatingTexts.length; i++) {
+          const ft = state.floatingTexts[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, ft.alpha));
+          ctx.font = '700 15px Fredoka, Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawRunCustards(camX, camY, scale) {
+        if (!Array.isArray(state.custards) || state.custards.length === 0) return;
+        const nowSec = performance.now() * 0.004;
+
+        ctx.save();
+        for (let i = 0; i < state.custards.length; i++) {
+          const c = state.custards[i];
+          if (c.collected) continue;
+
+          const sx = state.width * 0.5 + (c.x - camX);
+          const sy = state.height * 0.54 + (c.y - camY) + Math.sin(nowSec + (c.bobPhase || 0)) * 5;
+          if (sx < -80 || sx > state.width + 80 || sy < -80 || sy > state.height + 80) continue;
+
+          const s = Math.max(0.75, scale * 0.9);
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.scale(s, s);
+
+          // Soft glow aura
+          ctx.fillStyle = 'rgba(244, 114, 182, 0.16)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Teletubby Custard bowl base
+          ctx.fillStyle = c.flavor.rim;
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-16, -2);
+          ctx.lineTo(-11, 14);
+          ctx.quadraticCurveTo(0, 18, 11, 14);
+          ctx.lineTo(16, -2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Custard top mound
+          ctx.fillStyle = c.flavor.bowl;
+          ctx.beginPath();
+          ctx.ellipse(0, -2, 16.5, 6.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Creamy custard peak
+          ctx.fillStyle = c.flavor.tubby;
+          ctx.beginPath();
+          ctx.arc(0, -5, 7.5, Math.PI, 0);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        if (state.speedBoostTimer > 0) {
+          ctx.save();
+          ctx.font = '700 13px Fredoka, Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#f472b6';
+          ctx.fillText(`CUSTARD BOOST: ${state.speedBoostTimer.toFixed(1)}s`, state.width - 16, 26);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawRunHallways(camX, camY) {
+        const { hallSpan, corridorHalfWidth, wallThickness } = RUN_HALL_CONFIG;
+
+        const minCol = Math.floor((camX - state.width * 0.75) / hallSpan);
+        const maxCol = Math.ceil((camX + state.width * 0.75) / hallSpan);
+        const minRow = Math.floor((camY - state.height * 0.75) / hallSpan);
+        const maxRow = Math.ceil((camY + state.height * 0.75) / hallSpan);
+
+        ctx.save();
+        ctx.lineCap = 'square';
+        ctx.lineJoin = 'miter';
+
+        for (let gx = minCol; gx <= maxCol; gx++) {
+          for (let gy = minRow; gy <= maxRow; gy++) {
+            const cellX = gx * hallSpan;
+            const cellY = gy * hallSpan;
+            const sx = state.width * 0.5 + (cellX - camX);
+            const sy = state.height * 0.5 + (cellY - camY);
+            const spec = getRunCellPattern(gx, gy);
+
+            // Solid walls rendered from exact collision rectangles
+            const wallRects = getRunHallWallRects(gx, gy);
+            for (let w = 0; w < wallRects.length; w++) {
+              const wr = wallRects[w];
+              const wx = state.width * 0.5 + (wr.x - camX);
+              const wy = state.height * 0.5 + (wr.y - camY);
+
+              ctx.fillStyle = spec.type === 'deadend' ? '#475569' : '#334155';
+              ctx.strokeStyle = spec.type === 'deadend' ? '#fbbf24' : '#94a3b8';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.roundRect(wx, wy, wr.w, wr.h, 4);
+              ctx.fill();
+              ctx.stroke();
+
+              // Top highlight edge on solid walls
+              ctx.fillStyle = 'rgba(226, 232, 240, 0.18)';
+              ctx.fillRect(wx + 2, wy + 2, Math.max(0, wr.w - 4), Math.min(5, wr.h * 0.25));
+            }
+
+            // Corner pillars around corridor intersections
+            const pillarOffsets = [
+              [-corridorHalfWidth - wallThickness * 0.5, -corridorHalfWidth - wallThickness * 0.5],
+              [corridorHalfWidth - wallThickness * 0.5, -corridorHalfWidth - wallThickness * 0.5],
+              [-corridorHalfWidth - wallThickness * 0.5, corridorHalfWidth - wallThickness * 0.5],
+              [corridorHalfWidth - wallThickness * 0.5, corridorHalfWidth - wallThickness * 0.5]
+            ];
+            for (const [px, py] of pillarOffsets) {
+              ctx.fillStyle = '#475569';
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.roundRect(sx + px, sy + py, wallThickness, wallThickness, 5);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+        }
+
+        ctx.restore();
+      }
+      function drawSawMonster(x, y, scale, swingOverride = 0, walkOverride = 0) {
+        const t = performance.now() * 0.008;
+        const bob = Math.sin(walkOverride || state.sawMonster.walkPhase || t * 1.4) * 5;
+        const facingRight = state.sawMonster.x <= state.runX;
+        const activeSwing = swingOverride || state.sawMonster.swingTimer;
+        const swing = activeSwing > 0
+          ? Math.sin(activeSwing * 3.5) * 0.65
+          : Math.sin(t * 1.6) * 0.14;
+
+        ctx.save();
+        ctx.translate(x, y + bob);
+        ctx.scale((facingRight ? 1 : -1) * scale, scale);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Left / rear dark bloody arm
+        ctx.save();
+        ctx.translate(-28, -8);
+        ctx.rotate(-0.22 - swing * 0.45);
+        ctx.strokeStyle = '#3b1518';
+        ctx.lineWidth = 17;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-14, 52);
+        ctx.lineTo(-4, 92);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 13;
+        ctx.beginPath();
+        ctx.moveTo(-10, 38);
+        ctx.lineTo(-4, 92);
+        ctx.stroke();
+        ctx.restore();
+
+        // Gruesome torso stump with bloody chest & ribs
+        ctx.fillStyle = '#474c54';
+        ctx.strokeStyle = '#1e2229';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-26, -24, 52, 46, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#8b191d';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 16, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d6cfc2';
+        for (let r = -1; r <= 1; r++) {
+          ctx.fillRect(-9, -4 + r * 6, 18, 3);
+        }
+
+        // Torn lower waist edge
+        ctx.fillStyle = '#5c1417';
+        ctx.beginPath();
+        ctx.moveTo(-22, 18);
+        ctx.lineTo(-10, 25);
+        ctx.lineTo(0, 17);
+        ctx.lineTo(12, 26);
+        ctx.lineTo(22, 18);
+        ctx.lineTo(22, 14);
+        ctx.lineTo(-22, 14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Head & ear
+        const hy = -46;
+        ctx.fillStyle = '#4b5058';
+        ctx.strokeStyle = '#1e2229';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(-22, hy - 2, 7, 10, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, hy, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Hollowed right eye socket & staring left eye
+        ctx.fillStyle = '#450a0a';
+        ctx.beginPath();
+        ctx.ellipse(-7, hy - 2, 7.5, 9, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(8, hy - 3, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.arc(8.5, hy - 3, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bloody jaw & teeth
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath();
+        ctx.roundRect(-11, hy + 6, 22, 14, 5);
+        ctx.fill();
+
+        ctx.fillStyle = '#d6cfc2';
+        for (const tx of [-7, -2, 3, 8]) {
+          ctx.fillRect(tx - 1.5, hy + 8, 3.2, 5);
+          ctx.fillRect(tx - 1.5, hy + 14, 3.2, 4.5);
+        }
+
+        // Front arm wielding a saw/hook blade
+        ctx.save();
+        ctx.translate(26, -12);
+        ctx.rotate(0.28 + swing);
+
+        ctx.strokeStyle = '#3b1518';
+        ctx.lineWidth = 17;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(14, 48);
+        ctx.lineTo(22, 84);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(10, 32);
+        ctx.lineTo(22, 84);
+        ctx.stroke();
+
+        // Metallic saw / hook blade attached to front hand
+        ctx.translate(22, 86);
+        ctx.rotate(-0.45 + swing * 0.4);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-4, -14);
+        ctx.lineTo(28, -8);
+        ctx.lineTo(22, 0);
+        ctx.lineTo(30, 6);
+        ctx.lineTo(20, 12);
+        ctx.lineTo(-4, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+      }
+      function drawClawMonster(x, y, scale, lungeOverride = 0, walkOverride = 0) {
+        const t = performance.now() * 0.0075;
+        const bob = Math.sin(walkOverride || state.clawMonster.walkPhase || t * 1.3) * 5;
+        const facingRight = state.clawMonster.x <= state.runX;
+        const activeLunge = lungeOverride || state.clawMonster.lungeTimer;
+        const swipe = activeLunge > 0
+          ? Math.sin(activeLunge * 3.2) * 0.35
+          : Math.sin(t * 1.4) * 0.08;
+
+        ctx.save();
+        ctx.translate(x, y + bob);
+        ctx.scale((facingRight ? 1 : -1) * scale, scale);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Long gangly pale arms with bloody lower forearms & sharp claws
+        for (const aDir of [-1, 1]) {
+          ctx.save();
+          ctx.translate(aDir * 30, -14);
+          ctx.rotate(aDir * (0.14 + swipe));
+
+          // Upper & mid pale arm
+          ctx.strokeStyle = '#9aa5b1';
+          ctx.lineWidth = 17;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(aDir * 12, 34, aDir * 18, 62);
+          ctx.stroke();
+
+          // Bloody lower forearm & clawed hand
+          ctx.strokeStyle = '#7f1d1d';
+          ctx.lineWidth = 15;
+          ctx.beginPath();
+          ctx.moveTo(aDir * 16, 48);
+          ctx.lineTo(aDir * 22, 82);
+          ctx.stroke();
+
+          // Three sharp claws with dark tips
+          const clawAngles = [-0.42, 0, 0.42];
+          for (const ca of clawAngles) {
+            ctx.save();
+            ctx.translate(aDir * 22, 84);
+            ctx.rotate(ca + aDir * 0.12);
+            ctx.fillStyle = '#7f1d1d';
+            ctx.beginPath();
+            ctx.moveTo(-4, -2);
+            ctx.lineTo(4, -2);
+            ctx.lineTo(1.5, 19);
+            ctx.lineTo(-1.5, 19);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.moveTo(-2, 12);
+            ctx.lineTo(2, 12);
+            ctx.lineTo(0.8, 21);
+            ctx.lineTo(-0.8, 21);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // Pale torso stump with blood smears
+        ctx.fillStyle = '#9aa5b1';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-28, -24, 56, 46, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath();
+        ctx.ellipse(2, -4, 15, 13, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-18, -14, 5.5, 0, Math.PI * 2);
+        ctx.arc(20, -16, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Jagged torn bottom edge of torso
+        ctx.fillStyle = '#64171a';
+        ctx.beginPath();
+        ctx.moveTo(-22, 18);
+        ctx.lineTo(-12, 26);
+        ctx.lineTo(-3, 19);
+        ctx.lineTo(6, 27);
+        ctx.lineTo(16, 19);
+        ctx.lineTo(22, 24);
+        ctx.lineTo(22, 16);
+        ctx.lineTo(-22, 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Head & ears
+        const hy = -46;
+        for (const eDir of [-1, 1]) {
+          ctx.fillStyle = '#9aa5b1';
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(eDir * 25, hy - 2, 7.5, 11, eDir * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#7f1d1d';
+          ctx.beginPath();
+          ctx.ellipse(eDir * 25, hy - 1, 4.5, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#9aa5b1';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, hy, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Dark hollowed face mask & bloody grin with yellowed teeth
+        ctx.fillStyle = '#272c35';
+        ctx.beginPath();
+        ctx.ellipse(2, hy + 2, 14.5, 13.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(2, hy + 3, 13, 0.2, Math.PI - 0.15);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d6cfc2';
+        for (const tx of [-7, -2, 3, 8]) {
+          ctx.fillRect(tx, hy + 9, 3.2, 4.8);
+        }
+
+        ctx.restore();
+      }
+
+      // 1. IMG_6743: Bloody pale-grey runner with nail in head, screaming jaw & wooden hammer
+      function drawHammerMonster(x, y, scale, monObj, swingOverride = 0, walkOverride = 0) {
+        const t = performance.now() * 0.008;
+        const bob = Math.sin(walkOverride || t * 1.4) * 5;
+        const facingRight = (monObj ? monObj.x : x) <= state.runX;
+        const swing = swingOverride > 0 ? Math.sin(swingOverride * 3.5) * 0.6 : Math.sin(t * 1.5) * 0.14;
+
+        ctx.save();
+        ctx.translate(x, y + bob);
+        ctx.scale((facingRight ? 1 : -1) * scale, scale);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Left arm
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 15;
+        ctx.beginPath();
+        ctx.moveTo(26, -12);
+        ctx.lineTo(36, 38);
+        ctx.stroke();
+
+        // Full body with bloody chest & pale belly patch
+        ctx.fillStyle = '#7c8591';
+        ctx.strokeStyle = '#3b1518';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-24, -22, 48, 52, 15);
+        ctx.fill();
+        ctx.stroke();
+
+        // Legs
+        const legSwing = Math.sin(walkOverride || t * 1.6) * 10;
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 15;
+        ctx.beginPath();
+        ctx.moveTo(-10, 26);
+        ctx.lineTo(-14 - legSwing * 0.5, 68);
+        ctx.moveTo(10, 26);
+        ctx.lineTo(14 + legSwing * 0.5, 68);
+        ctx.stroke();
+
+        // Pale chest & bloody smear
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 13, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#8b191d';
+        ctx.beginPath();
+        ctx.ellipse(-2, -6, 15, 14, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head + nail sticking out top + ear
+        const hy = -44;
+        ctx.fillStyle = '#7c8591';
+        ctx.strokeStyle = '#3b1518';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, hy, 21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(-20, hy - 2, 6.5, 9.5, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Nail on crown
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.moveTo(-4, hy - 18);
+        ctx.lineTo(3, hy - 18);
+        ctx.lineTo(1.5, hy - 32);
+        ctx.lineTo(-2.5, hy - 32);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillRect(-6, hy - 34, 11, 3.5);
+
+        // Pale face mask & hollow eyes
+        ctx.fillStyle = '#d1d5db';
+        ctx.beginPath();
+        ctx.ellipse(3, hy - 2, 13, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#111318';
+        ctx.beginPath();
+        ctx.arc(-3, hy - 3, 5.2, 0, Math.PI * 2);
+        ctx.arc(10, hy - 3, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Screaming dark mouth & sharp teeth
+        ctx.fillStyle = '#2a080a';
+        ctx.beginPath();
+        ctx.ellipse(3, hy + 10, 12, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        for (const tx of [-5, 0, 5, 9]) {
+          ctx.beginPath();
+          ctx.moveTo(tx - 1.8, hy + 2);
+          ctx.lineTo(tx + 1.8, hy + 2);
+          ctx.lineTo(tx, hy + 9);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Right arm holding wooden hammer
+        ctx.save();
+        ctx.translate(-26, -10);
+        ctx.rotate(-0.35 - swing);
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-10, 40);
+        ctx.stroke();
+
+        // Hammer handle & head
+        ctx.strokeStyle = '#a16207';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-10, 38);
+        ctx.lineTo(-18, 66);
+        ctx.stroke();
+
+        ctx.fillStyle = '#78716c';
+        ctx.strokeStyle = '#292524';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-30, 58, 22, 12, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // 2. IMG_6742: Wide-eyed hollow-eye monster with bloody grin, bone/hammer arm & long claw arm
+      function drawHollowMonster(x, y, scale, monObj, lungeOverride = 0, walkOverride = 0) {
+        const t = performance.now() * 0.0075;
+        const bob = Math.sin(walkOverride || t * 1.3) * 5;
+        const facingRight = (monObj ? monObj.x : x) <= state.runX;
+
+        ctx.save();
+        ctx.translate(x, y + bob);
+        ctx.scale((facingRight ? 1 : -1) * scale, scale);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Left long arm with bloody hand
+        ctx.strokeStyle = '#4b5563';
+        ctx.lineWidth = 15;
+        ctx.beginPath();
+        ctx.moveTo(26, -12);
+        ctx.lineTo(36, 46);
+        ctx.stroke();
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath();
+        ctx.arc(37, 50, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Torso with bloody wound & pale chest
+        ctx.fillStyle = '#4b525c';
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-25, -22, 50, 44, 15);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#d1d5db';
+        ctx.beginPath();
+        ctx.ellipse(-2, 4, 13, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath();
+        ctx.ellipse(10, 6, 10, 12, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Right arm with exposed bone & heavy block/hammer
+        ctx.strokeStyle = '#4b525c';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(-25, -12);
+        ctx.lineTo(-28, 12);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d6cfc2';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-28, 12);
+        ctx.lineTo(-28, 42);
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-42, 40, 26, 15, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Head with huge dark eye sockets & white pinprick eyes
+        const hy = -44;
+        ctx.fillStyle = '#4b525c';
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, hy, 21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(2, hy - 1, 14, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#090b10';
+        ctx.beginPath();
+        ctx.ellipse(-5, hy - 2, 6.2, 7.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(9, hy - 2, 6.2, 7.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-4, hy - 1, 1.9, 0, Math.PI * 2);
+        ctx.arc(8, hy - 1, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bloody slit grin
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(2, hy + 6, 11, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // 3. IMG_6741: Red horned demon monster with shoulder spikes, screaming mouth & sharp claws
+      function drawDemonMonster(x, y, scale, monObj, lungeOverride = 0, walkOverride = 0) {
+        const t = performance.now() * 0.008;
+        const bob = Math.sin(walkOverride || t * 1.4) * 5;
+        const facingRight = (monObj ? monObj.x : x) <= state.runX;
+
+        ctx.save();
+        ctx.translate(x, y + bob);
+        ctx.scale((facingRight ? 1 : -1) * scale, scale);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Left long arm + spike
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 15;
+        ctx.beginPath();
+        ctx.moveTo(24, -12);
+        ctx.lineTo(48, 34);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d6cfc2';
+        ctx.beginPath();
+        ctx.moveTo(22, -20);
+        ctx.lineTo(34, -34);
+        ctx.lineTo(30, -14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Red torso & pale belly
+        ctx.fillStyle = '#991b1b';
+        ctx.strokeStyle = '#450a0a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-24, -22, 48, 44, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fecaca';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 12, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Right arm + spike + blade/claw
+        ctx.fillStyle = '#d6cfc2';
+        ctx.beginPath();
+        ctx.moveTo(-22, -20);
+        ctx.lineTo(-34, -32);
+        ctx.lineTo(-28, -14);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(-24, -12);
+        ctx.lineTo(-42, 14);
+        ctx.lineTo(-24, 20);
+        ctx.stroke();
+
+        // Head & curved horns
+        const hy = -44;
+        ctx.fillStyle = '#d6cfc2';
+        ctx.beginPath();
+        ctx.moveTo(-12, hy - 16);
+        ctx.quadraticCurveTo(-28, hy - 26, -34, hy - 14);
+        ctx.quadraticCurveTo(-22, hy - 12, -10, hy - 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(8, hy - 18);
+        ctx.lineTo(14, hy - 32);
+        ctx.lineTo(16, hy - 15);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#991b1b';
+        ctx.strokeStyle = '#450a0a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, hy, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fca5a5';
+        ctx.beginPath();
+        ctx.ellipse(18, hy - 2, 6, 8.5, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hollow eyes & screaming mouth
+        ctx.fillStyle = '#090b10';
+        ctx.beginPath();
+        ctx.arc(-5, hy - 3, 5.2, 0, Math.PI * 2);
+        ctx.arc(7, hy - 3, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(1, hy + 8, 6.5, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // 4. IMG_6740: Olive-grey bloody stalker with split ribcage, pale face & long bloody arms
+      function drawRibMonster(x, y, scale, monObj, lungeOverride = 0, walkOverride = 0) {
+        const t = performance.now() * 0.0075;
+        const bob = Math.sin(walkOverride || t * 1.3) * 5;
+        const facingRight = (monObj ? monObj.x : x) <= state.runX;
+
+        ctx.save();
+        ctx.translate(x, y + bob);
+        ctx.scale((facingRight ? 1 : -1) * scale, scale);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Long arms with bloody lower forearms
+        for (const aDir of [-1, 1]) {
+          ctx.strokeStyle = '#5a624a';
+          ctx.lineWidth = 15;
+          ctx.beginPath();
+          ctx.moveTo(aDir * 24, -12);
+          ctx.lineTo(aDir * 38, 32);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#6b1417';
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.moveTo(aDir * 36, 26);
+          ctx.lineTo(aDir * 44, 62);
+          ctx.stroke();
+        }
+
+        // Torso with open rib gash
+        ctx.fillStyle = '#5a624a';
+        ctx.strokeStyle = '#272c20';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-25, -22, 50, 44, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 13, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bloody ribcage gap
+        ctx.fillStyle = '#6b1417';
+        ctx.beginPath();
+        ctx.roundRect(-18, 4, 36, 13, 5);
+        ctx.fill();
+
+        ctx.fillStyle = '#e2e8f0';
+        for (const rx of [-10, -3, 4, 11]) {
+          ctx.fillRect(rx - 1.5, 5, 3, 11);
+        }
+
+        // Head with dark sockets & grinning mouth
+        const hy = -44;
+        ctx.fillStyle = '#5a624a';
+        ctx.strokeStyle = '#272c20';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, hy, 21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.ellipse(0, hy - 1, 14.5, 11.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#18090a';
+        ctx.beginPath();
+        ctx.ellipse(-7, hy - 2, 5.8, 6.8, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(7, hy - 2, 5.8, 6.8, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#6b1417';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(0, hy + 6, 11, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d6cfc2';
+        for (const tx of [-6, -2, 2, 6]) {
+          ctx.fillRect(tx - 1.3, hy + 8, 2.6, 4);
+        }
+
+        ctx.restore();
+      }
+
+      function drawRunDeathAnimation(scale) {
+        const progress = Math.min(1, Math.max(0, 1 - state.deathAnimTimer / Math.max(0.01, state.deathAnimDuration || 1.15)));
+        const cx = state.deathPos.x || state.anchor.x;
+        const cy = state.deathPos.y || (state.anchor.y - 12);
+        const s = scale * 0.78;
+        const killer = state.killerKind || 'saw';
+
+        ctx.save();
+
+        // Red vignette flash on death
+        const flashAlpha = Math.max(0, (1 - progress * 1.4) * 0.35);
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(220, 38, 38, ${flashAlpha.toFixed(3)})`;
+          ctx.fillRect(0, 0, state.width, state.height);
+        }
+
+        const fadeAlpha = Math.max(0, 1 - Math.pow(progress, 2.2));
+        let bannerText = 'SAWED IN HALF!';
+
+        if (killer === 'claw') {
+          bannerText = 'CLAWED APART!';
+          // Three bloody slash marks ripping across Monke
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - progress * 0.9);
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 4.5 * s;
+          ctx.lineCap = 'round';
+          for (let i = -1; i <= 1; i++) {
+            const reach = Math.min(1, progress * 2.2);
+            ctx.beginPath();
+            ctx.moveTo(cx + (i * 14 - 28) * s, cy - (26 - i * 8) * s);
+            ctx.lineTo(
+              cx + ((i * 14 - 28) + 56 * reach) * s,
+              cy + ((i * 8 - 26) + 52 * reach) * s
+            );
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Torn left & right halves flung outward
+          const flingX = progress * 64 * s;
+          for (const dir of [-1, 1]) {
+            ctx.save();
+            ctx.globalAlpha = fadeAlpha;
+            ctx.translate(cx + dir * flingX, cy + progress * 18 * s);
+            ctx.rotate(dir * progress * 0.55);
+            ctx.scale(s, s);
+            ctx.fillStyle = state.monkeColor.fur;
+            ctx.strokeStyle = state.monkeColor.shadow;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.roundRect(-24, -44, 48, 84, 18);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (killer === 'hammer') {
+          bannerText = 'SQUASHED BY HAMMER!';
+          // Wind up high and slam the hammer straight down to squash Monke flat
+          const windUpEnd = 0.28;
+          const slamEnd = 0.48;
+          const squashFactor = progress < windUpEnd
+            ? 0
+            : (progress < slamEnd
+              ? (progress - windUpEnd) / (slamEnd - windUpEnd)
+              : Math.max(0.75, 1 - (progress - slamEnd) * 0.45));
+
+          const hammerAngle = progress < windUpEnd
+            ? -1.35 - (progress / windUpEnd) * 0.35
+            : (progress < slamEnd
+              ? -1.7 + ((progress - windUpEnd) / (slamEnd - windUpEnd)) * 2.15
+              : 0.45);
+
+          const hammerDropY = progress < windUpEnd
+            ? (-72 - (progress / windUpEnd) * 14) * s
+            : (progress < slamEnd
+              ? (-86 + ((progress - windUpEnd) / (slamEnd - windUpEnd)) * 84) * s
+              : -2 * s);
+
+          const squashX = 1 + squashFactor * 0.75;
+          const squashY = Math.max(0.18, 1 - squashFactor * 0.78);
+          const groundY = cy + 28 * s;
+
+          // Squash shadow on the floor
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.15, fadeAlpha * (0.35 + squashFactor * 0.45));
+          ctx.fillStyle = '#090d16';
+          ctx.beginPath();
+          ctx.ellipse(cx, groundY + 4 * s, (34 + squashFactor * 26) * s, (7 + squashFactor * 4) * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Squashed Monke body & head flattened into the ground
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          ctx.translate(cx, groundY);
+          ctx.scale(s * squashX, s * squashY);
+
+          ctx.fillStyle = state.monkeColor.fur;
+          ctx.strokeStyle = state.monkeColor.shadow;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.roundRect(-30, -34, 60, 34, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, -48, 25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Popped-out eyes when squashed
+          if (squashFactor > 0.35) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-10, -50, 6.5, 0, Math.PI * 2);
+            ctx.arc(10, -50, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#14171c';
+            ctx.beginPath();
+            ctx.arc(-10, -50, 2.4, 0, Math.PI * 2);
+            ctx.arc(10, -50, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Hammer slamming down onto Monke
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - Math.max(0, progress - 0.72) * 3.5);
+          ctx.translate(cx + 12 * s, groundY + hammerDropY);
+          ctx.rotate(hammerAngle);
+          ctx.scale(s * 1.15, s * 1.15);
+
+          ctx.strokeStyle = '#a16207';
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(0, 18);
+          ctx.lineTo(0, -36);
+          ctx.stroke();
+
+          ctx.fillStyle = '#78716c';
+          ctx.strokeStyle = '#292524';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-20, -54, 40, 20, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // Blood/impact accent on hammer head after slam
+          if (squashFactor > 0.5) {
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.ellipse(0, -34, 14, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else if (killer === 'hollow') {
+          bannerText = 'SOUL DRAINED!';
+          // Expanding dark void rings pulling Monke inward and shrinking
+          const shrink = Math.max(0.05, 1 - progress * 0.92);
+          for (let r = 0; r < 3; r++) {
+            const ringProg = (progress * 1.4 + r * 0.33) % 1;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, (1 - ringProg) * 0.7);
+            ctx.strokeStyle = r === 0 ? '#e2e8f0' : '#7f1d1d';
+            ctx.lineWidth = 3 * s;
+            ctx.beginPath();
+            ctx.arc(cx, cy - 10 * s, (18 + ringProg * 54) * s, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          ctx.translate(cx, cy);
+          ctx.rotate(progress * 2.4);
+          ctx.scale(s * shrink, s * shrink);
+          ctx.fillStyle = state.monkeColor.fur;
+          ctx.strokeStyle = '#090b10';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, -24, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.roundRect(-24, 0, 48, 36, 12);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else if (killer === 'demon') {
+          bannerText = 'IMPALED & BURNED!';
+          // Crimson spike thrusts & fiery burst around Monke
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          ctx.translate(cx, cy + progress * 24 * s);
+          ctx.rotate(progress * 0.45);
+          ctx.scale(s, s);
+          ctx.fillStyle = '#991b1b';
+          ctx.strokeStyle = '#450a0a';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, -26, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.roundRect(-26, -2, 52, 40, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          // Impaling spikes
+          ctx.fillStyle = '#e2e8f0';
+          for (const ang of [-0.6, 0.5, 2.5]) {
+            ctx.save();
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.moveTo(14, -5);
+            ctx.lineTo(44, 0);
+            ctx.lineTo(14, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        } else if (killer === 'rib') {
+          bannerText = 'CHEST RIPPED OPEN!';
+          // Split chest & ribs opening outward as Monke collapses
+          const ribSpread = progress * 26 * s;
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          ctx.translate(cx, cy + progress * 22 * s);
+          ctx.scale(s, s);
+
+          ctx.fillStyle = state.monkeColor.fur;
+          ctx.strokeStyle = state.monkeColor.shadow;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, -28, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#6b1417';
+          ctx.beginPath();
+          ctx.roundRect(-24, -4, 48, 36, 12);
+          ctx.fill();
+
+          // Spreading ribs
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 3.5;
+          for (let row = 0; row < 3; row++) {
+            const ry = 4 + row * 8;
+            ctx.beginPath();
+            ctx.moveTo(-4, ry);
+            ctx.lineTo(-18 - ribSpread * 0.4, ry + 2);
+            ctx.moveTo(4, ry);
+            ctx.lineTo(18 + ribSpread * 0.4, ry + 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else {
+          // Default 'saw' kill animation: sawed in half top & bottom
+          const splitOffset = progress * 58 * s;
+
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          ctx.translate(cx - splitOffset * 0.35, cy - 16 - splitOffset);
+          ctx.rotate(-progress * 0.35);
+          ctx.scale(s, s);
+          ctx.fillStyle = state.monkeColor.fur;
+          ctx.strokeStyle = state.monkeColor.shadow;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, -28, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.roundRect(-28, -4, 56, 22, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 3;
+          for (const ex of [-9, 9]) {
+            ctx.beginPath();
+            ctx.moveTo(ex - 4, -32);
+            ctx.lineTo(ex + 4, -24);
+            ctx.moveTo(ex + 4, -32);
+            ctx.lineTo(ex - 4, -24);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          ctx.translate(cx + splitOffset * 0.35, cy + 16 + splitOffset);
+          ctx.rotate(progress * 0.28);
+          ctx.scale(s, s);
+          ctx.fillStyle = state.monkeColor.fur;
+          ctx.strokeStyle = state.monkeColor.shadow;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.roundRect(-28, -6, 56, 36, 12);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(-24, -6, 48, 8);
+          ctx.restore();
+        }
+
+        // Death banner matching killer
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (1 - progress * 0.7) * 1.2);
+        ctx.font = '700 22px Fredoka, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeText(bannerText, cx, cy - 68 * s);
+        ctx.fillStyle = '#f87171';
+        ctx.fillText(bannerText, cx, cy - 68 * s);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawCheeseBridge(leftX, leftY, rightX, rightY, centerX, centerY, sep, scale) {
+        const rawHalfSep = Math.hypot(state.rightPos.x - state.leftPos.x, state.rightPos.y - state.leftPos.y) * 0.5;
+        const heldHalfSep = (state.pointers.size === 0 && state.staysApart && state.releasedSep > 0)
+          ? Math.max(rawHalfSep, state.releasedSep * 0.5)
+          : rawHalfSep;
+        const splitGap = Math.min(52, heldHalfSep * 0.42) * scale;
+        const anchorLeftX = leftX - splitGap;
+        const anchorRightX = rightX + splitGap;
+        const yLeft = leftY;
+        const yRight = rightY;
+        const midX = (anchorLeftX + anchorRightX) * 0.5;
+        const midY = (yLeft + yRight) * 0.5;
+        const stretchRatio = Math.min(1, Math.max(0, (sep - 12) / 190));
+        const baseThickness = Math.max(5, (24 - Math.min(15, sep * 0.035)) * scale);
+
+        const isGore = state.cheeseSkin.id === 'gore';
+        const isSwiss = state.cheeseSkin.id === 'swiss-holes';
+        const isNeon = state.cheeseSkin.id === 'neon-goo';
+        const mainColor = isGore ? '#dc2626' : state.cheeseColor.main;
+        const darkColor = isGore ? '#7f1d1d' : state.cheeseColor.dark;
+        const lightColor = isGore ? '#fca5a5' : state.cheeseColor.light;
+        // Gooey cheese strands connecting across the split halves (or splitting apart at 100% tension)
+        const isSplitAtMaxTension = state.tension >= 100 || state.snappedLocked;
+        const strandCount = 11;
+        for (let s = 0; s < strandCount; s++) {
+          const centeredIndex = s - (strandCount - 1) * 0.5;
+          const strandSpread = (54 + stretchRatio * 42) * scale;
+          const offsetY = centeredIndex * (strandSpread / strandCount) * 1.45;
+          const wave = Math.sin(performance.now() * 0.008 + s * 1.15) * (3.5 + stretchRatio * 7.5) * scale;
+          const sThickness = Math.max(2.6, (7.4 - Math.abs(centeredIndex) * 0.58) * (1 - stretchRatio * 0.18) * scale);
+
+          ctx.strokeStyle = s % 3 === 0 ? lightColor : (s % 2 === 0 ? mainColor : darkColor);
+          ctx.globalAlpha = Math.max(0.45, 0.96 - Math.abs(centeredIndex) * 0.065);
+          ctx.lineWidth = sThickness;
+
+          if (isSplitAtMaxTension) {
+            const snapSpan = Math.min(sep * 0.28, (30 + Math.abs(centeredIndex) * 5.2) * scale);
+            const curlDir = centeredIndex < 0 ? -1 : 1;
+            const curlY = curlDir * (6 + Math.abs(centeredIndex) * 2.6) * scale + wave * 0.35;
+
+            // Left half snapped strand end staying on Monke
+            ctx.beginPath();
+            ctx.moveTo(anchorLeftX, yLeft + offsetY * 0.9);
+            ctx.quadraticCurveTo(
+              anchorLeftX + snapSpan * 0.55,
+              yLeft + offsetY * 0.9 + curlY * 0.45,
+              anchorLeftX + snapSpan,
+              yLeft + offsetY * 0.9 + curlY
+            );
+            ctx.stroke();
+
+            // Right half snapped strand end staying on Monke
+            ctx.beginPath();
+            ctx.moveTo(anchorRightX, yRight + offsetY * 0.9);
+            ctx.quadraticCurveTo(
+              anchorRightX - snapSpan * 0.55,
+              yRight + offsetY * 0.9 + curlY * 0.45,
+              anchorRightX - snapSpan,
+              yRight + offsetY * 0.9 + curlY
+            );
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(anchorLeftX, yLeft + offsetY * 0.9);
+            ctx.quadraticCurveTo(
+              midX,
+              midY + offsetY + wave,
+              anchorRightX,
+              yRight + offsetY * 0.9
+            );
+            ctx.stroke();
+          }
+        }
+
+        // Dedicated cheese strands right where Monke's head splits
+        const headBaseLeftY = yLeft - 72 * scale;
+        const headBaseRightY = yRight - 72 * scale;
+        const headBaseMidY = (headBaseLeftY + headBaseRightY) * 0.5;
+        const headStrandCount = 6;
+        for (let h = 0; h < headStrandCount; h++) {
+          const hCentered = h - (headStrandCount - 1) * 0.5;
+          const hOffsetY = hCentered * (7.5 + stretchRatio * 4.5) * scale;
+          const hWave = Math.sin(performance.now() * 0.01 + h * 1.45) * (2.5 + stretchRatio * 5.5) * scale;
+          const hThickness = Math.max(2.2, (5.8 - Math.abs(hCentered) * 0.65) * (1 - stretchRatio * 0.15) * scale);
+
+          ctx.strokeStyle = h % 2 === 0 ? lightColor : mainColor;
+          ctx.globalAlpha = Math.max(0.5, 0.95 - Math.abs(hCentered) * 0.1);
+          ctx.lineWidth = hThickness;
+
+          if (isSplitAtMaxTension) {
+            const hSnapSpan = Math.min(sep * 0.25, (24 + Math.abs(hCentered) * 4.2) * scale);
+            const hCurlDir = hCentered < 0 ? -1 : 1;
+            const hCurlY = hCurlDir * (4.5 + Math.abs(hCentered) * 2.0) * scale + hWave * 0.35;
+
+            ctx.beginPath();
+            ctx.moveTo(anchorLeftX, headBaseLeftY + hOffsetY);
+            ctx.quadraticCurveTo(
+              anchorLeftX + hSnapSpan * 0.55,
+              headBaseLeftY + hOffsetY + hCurlY * 0.45,
+              anchorLeftX + hSnapSpan,
+              headBaseLeftY + hOffsetY + hCurlY
+            );
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(anchorRightX, headBaseRightY + hOffsetY);
+            ctx.quadraticCurveTo(
+              anchorRightX - hSnapSpan * 0.55,
+              headBaseRightY + hOffsetY + hCurlY * 0.45,
+              anchorRightX - hSnapSpan,
+              headBaseRightY + hOffsetY + hCurlY
+            );
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(anchorLeftX, headBaseLeftY + hOffsetY);
+            ctx.quadraticCurveTo(
+              midX,
+              headBaseMidY + hOffsetY + hWave,
+              anchorRightX,
+              headBaseRightY + hOffsetY
+            );
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        if (isSwiss) {
+          ctx.fillStyle = '#0f172a';
+          const holeCount = Math.min(5, Math.max(2, Math.floor(sep / 55)));
+          for (let i = 1; i <= holeCount; i++) {
+            const t = i / (holeCount + 1);
+            const inv = 1 - t;
+            const hx = inv * inv * anchorLeftX + 2 * inv * t * midX + t * t * anchorRightX;
+            const hy = inv * inv * yLeft + 2 * inv * t * midY + t * t * yRight;
+            ctx.beginPath();
+            ctx.arc(hx, hy, Math.max(2.5, baseThickness * 0.2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (isGore) {
+          ctx.strokeStyle = '#991b1b';
+          ctx.lineWidth = 2 * scale;
+          const dripCount = Math.min(4, Math.max(1, Math.floor(sep / 70)));
+          for (let i = 1; i <= dripCount; i++) {
+            const t = i / (dripCount + 1);
+            const inv = 1 - t;
+            const dx = inv * inv * anchorLeftX + 2 * inv * t * midX + t * t * anchorRightX;
+            const dy = inv * inv * yLeft + 2 * inv * t * midY + t * t * yRight;
+            ctx.beginPath();
+            ctx.moveTo(dx, dy);
+            ctx.lineTo(dx, dy + (10 + (i % 2) * 8) * scale);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawExplosionDebrisPiece(d, scale) {
+        const s = scale * (d.scale || 1);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, d.alpha));
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.angle);
+        ctx.scale(s, s);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (d.kind === 'arm') {
+          const m = state.monkeColor;
+          ctx.fillStyle = m.fur;
+          ctx.strokeStyle = m.shadow;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.roundRect(-12, -36, 24, 72, 11);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(0, -34, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = m.fur;
+          ctx.beginPath();
+          ctx.arc(0, 36, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (d.kind === 'rib') {
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-14, -4);
+          ctx.quadraticCurveTo(0, -13, 14, -3);
+          ctx.quadraticCurveTo(16, 4, 11, 6);
+          ctx.quadraticCurveTo(0, -2, -11, 6);
+          ctx.quadraticCurveTo(-16, 3, -14, -4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (d.kind === 'tooth') {
+          ctx.fillStyle = '#fefce8';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-5, -6, 10, 12, 2.5);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = '#991b1b';
+          ctx.lineWidth = 8.5;
+          ctx.beginPath();
+          ctx.moveTo(-12, -3);
+          ctx.bezierCurveTo(-5, -10, 0, 8, 5, -7);
+          ctx.bezierCurveTo(9, -12, 12, 3, 14, 1);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(-12, -3);
+          ctx.bezierCurveTo(-5, -10, 0, 8, 5, -7);
+          ctx.bezierCurveTo(9, -12, 12, 3, 14, 1);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawRunSpriteMonke(side, cx, cy, scale) {
+        const isLeft = side === 'left';
+        const dir = isLeft ? -1 : 1;
+        const m = state.monkeColor;
+        const rawHalfSep = Math.hypot(state.rightPos.x - state.leftPos.x, state.rightPos.y - state.leftPos.y) * 0.5;
+        const heldHalfSep = (state.pointers.size === 0 && state.staysApart && state.releasedSep > 0)
+          ? Math.max(rawHalfSep, state.releasedSep * 0.5)
+          : rawHalfSep;
+        const activeSplit = (state.pointers.size > 0 || heldHalfSep > 4 || state.snappedCooldown > 0)
+          ? Math.min(1, heldHalfSep / 85)
+          : 0;
+        const splitGap = Math.min(52, heldHalfSep * 0.42) * scale;
+        const xShift = dir * splitGap;
+        const frameToggle = Math.floor((state.runPhase || 0) / Math.PI) % 2 === 0;
+        const strideSwing = Math.sin(state.runPhase || 0);
+        const leftArmAngle = (frameToggle ? 0.25 : -0.24) + strideSwing * 0.14;
+        const rightArmAngle = (frameToggle ? -0.25 : 0.24) - strideSwing * 0.14;
+        const bodyTilt = state.runActive ? state.runDir * 0.05 : 0;
+
+        ctx.save();
+        ctx.translate(cx + xShift, cy);
+        ctx.rotate(bodyTilt);
+        ctx.scale(scale, scale);
+
+        const seamX = isLeft ? 0.5 : -0.5;
+        ctx.save();
+        ctx.beginPath();
+        if (isLeft) {
+          ctx.rect(-140, -140, 140.5, 280);
+        } else {
+          ctx.rect(-0.5, -140, 140.5, 280);
+        }
+        ctx.clip();
+
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        const outline = m.shadow;
+
+        // Running arms angled outward with three-fingered hands matching the sprite
+        const arms = [
+          { x: -37, y: -25, angle: leftArmAngle, length: 96 },
+          { x: 37, y: -25, angle: rightArmAngle, length: 96 }
+        ];
+        for (const arm of arms) {
+          ctx.save();
+          ctx.translate(arm.x, arm.y);
+          ctx.rotate(arm.angle);
+
+          ctx.fillStyle = m.fur;
+          ctx.strokeStyle = outline;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(-12, -8, 24, arm.length, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = m.fur;
+          ctx.strokeStyle = outline;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(0, arm.length - 4, 13.5, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          for (const fOff of [-7.5, 0, 7.5]) {
+            ctx.beginPath();
+            ctx.roundRect(fOff - 3.2, arm.length - 2, 6.4, 15.5, 3.2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+
+        // Torso
+        ctx.fillStyle = m.fur;
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(-36, -38, 72, 84, 28);
+        ctx.fill();
+        ctx.stroke();
+
+        // Belly patch with subtle vertical center crease
+        ctx.fillStyle = m.belly;
+        ctx.beginPath();
+        ctx.roundRect(-20, -22, 40, 58, 10);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.24)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -21);
+        ctx.lineTo(0, 35);
+        ctx.stroke();
+
+        // Ears
+        const headY = -72;
+        for (const eDir of [-1, 1]) {
+          ctx.fillStyle = m.fur;
+          ctx.strokeStyle = outline;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(eDir * 38, headY - 2, 14, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = m.face;
+          ctx.beginPath();
+          ctx.ellipse(eDir * 38, headY - 2, 9.5, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Head
+        ctx.fillStyle = m.fur;
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, headY, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Face mask with subtle center bridge line
+        ctx.fillStyle = m.face;
+        ctx.beginPath();
+        ctx.moveTo(0, headY - 12);
+        ctx.bezierCurveTo(-9, headY - 24, -25, headY - 20, -25, headY - 6);
+        ctx.bezierCurveTo(-27, headY + 10, -16, headY + 23, 0, headY + 23);
+        ctx.bezierCurveTo(16, headY + 23, 27, headY + 10, 25, headY - 6);
+        ctx.bezierCurveTo(25, headY - 20, 9, headY - 24, 0, headY - 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, headY - 12);
+        ctx.lineTo(0, headY + 6);
+        ctx.stroke();
+
+        // Eyes + arched worried brows matching sprite
+        const eyeY = headY - 5;
+        const eyeX = 10.5;
+        for (const eDir of [-1, 1]) {
+          const ex = eDir * eyeX;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex, eyeY, 6.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#14171c';
+          ctx.beginPath();
+          ctx.arc(ex, eyeY, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = outline;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(ex - eDir * 6.5, eyeY - 10.5);
+          ctx.quadraticCurveTo(ex, eyeY - 7.5, ex + eDir * 6.5, eyeY - 11.5);
+          ctx.stroke();
+        }
+
+        // Worried frown matching sprite
+        ctx.strokeStyle = '#1e2229';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-11, headY + 14);
+        ctx.quadraticCurveTo(0, headY + 8.5, 11, headY + 14);
+        ctx.stroke();
+
+        ctx.restore();
+
+        if (activeSplit > 0.04) {
+          ctx.strokeStyle = state.cheeseSkin.id === 'gore' ? '#dc2626' : state.cheeseColor.main;
+          ctx.lineWidth = 3 + activeSplit * 4.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(seamX, -104);
+          ctx.lineTo(seamX, 44);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawUnifiedMonke(cx, cy, scale) {
+        drawUnifiedMonkeHalf('left', cx, cy, scale);
+        drawUnifiedMonkeHalf('right', cx, cy, scale);
+      }
+
+      function drawUnifiedMonkeHalf(side, cx, cy, scale) {
+        const isLeft = side === 'left';
+        const dir = isLeft ? -1 : 1;
+        const m = state.monkeColor;
+        const rawHalfSep = Math.hypot(state.rightPos.x - state.leftPos.x, state.rightPos.y - state.leftPos.y) * 0.5;
+        const heldHalfSep = (state.pointers.size === 0 && state.staysApart && state.releasedSep > 0)
+          ? Math.max(rawHalfSep, state.releasedSep * 0.5)
+          : rawHalfSep;
+        const activeSplit = (state.pointers.size > 0 || heldHalfSep > 4 || state.snappedCooldown > 0)
+          ? Math.min(1, heldHalfSep / 85)
+          : 0;
+        const splitGap = Math.min(52, heldHalfSep * 0.42) * scale;
+        const xShift = dir * splitGap;
+
+        ctx.save();
+        ctx.translate(cx + xShift, cy);
+        if (state.armBrokenOff) {
+          const tNow = performance.now() * 0.032;
+          ctx.translate(Math.sin(tNow * 1.7) * 2.2, Math.cos(tNow * 2.3) * 1.4);
+        }
+        ctx.scale(scale, scale);
+
+        // Clip cleanly down the vertical center seam (slight overlap when closed so it reads as one monke)
+        const seamX = isLeft ? 0.5 : -0.5;
+        ctx.save();
+        ctx.beginPath();
+        if (isLeft) {
+          ctx.rect(-140, -140, 140.5, 280);
+        } else {
+          ctx.rect(-0.5, -140, 140.5, 280);
+        }
+        ctx.clip();
+
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        const outline = m.shadow;
+
+        // 1. Thick rounded arms hanging down on both sides (brought closer in)
+        for (const aDir of [-1, 1]) {
+          if (state.armBrokenOff && aDir === (state.punchImpact ? state.punchImpact.side : 1)) {
+            continue;
+          }
+          const armX = aDir * 41;
+          ctx.fillStyle = m.fur;
+          ctx.strokeStyle = outline;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(armX - 13, -24, 26, 108, 13);
+          ctx.fill();
+          ctx.stroke();
+
+          // Rounded hand cap
+          ctx.beginPath();
+          ctx.ellipse(armX, 82, 14, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Three chunky rounded fingers
+          for (const fOff of [-8, 0, 8]) {
+            ctx.beginPath();
+            ctx.roundRect(armX + fOff - 3.5, 82, 7, 17, 3.5);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // 2. Slimmer rounded torso matching the reference silhouette
+        ctx.fillStyle = m.fur;
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(-37, -40, 74, 88, 30);
+        ctx.fill();
+        ctx.stroke();
+
+        // 3. Narrower grey rounded-square belly patch
+        ctx.fillStyle = m.belly;
+        ctx.beginPath();
+        ctx.roundRect(-21, -24, 42, 62, 10);
+        ctx.fill();
+
+        // 4. Big round ears with green outer rim and grey inner oval
+        const headY = -72;
+        for (const eDir of [-1, 1]) {
+          ctx.fillStyle = m.fur;
+          ctx.strokeStyle = outline;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(eDir * 38, headY - 2, 14, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = m.face;
+          ctx.beginPath();
+          ctx.ellipse(eDir * 38, headY - 2, 9.5, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Rounded head with dark outline
+        ctx.fillStyle = m.fur;
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, headY, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 6. Grey face mask with subtle heart-shaped brow dip at the top
+        ctx.fillStyle = m.face;
+        ctx.beginPath();
+        // 6. Grey face mask matching reference image (arched brow dip above eyes, rounded lower face)
+        ctx.fillStyle = m.face;
+        ctx.beginPath();
+        ctx.moveTo(0, headY - 12);
+        ctx.bezierCurveTo(-9, headY - 24, -25, headY - 20, -25, headY - 6);
+        ctx.bezierCurveTo(-27, headY + 10, -16, headY + 23, 0, headY + 23);
+        ctx.bezierCurveTo(16, headY + 23, 27, headY + 10, 25, headY - 6);
+        ctx.bezierCurveTo(25, headY - 20, 9, headY - 24, 0, headY - 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // 7. Big round white eyes with centered dark pupils (wide when high tension / snapped)
+        const eyeY = headY - 6;
+        const eyeX = 10.5;
+        const isScaredArm = state.armBrokenOff;
+        const isHighTension = isScaredArm || state.tension > 65 || state.monkeMood === 'panic' || state.monkeMood === 'snapped';
+        const eyeRadius = isScaredArm ? 7.8 : (isHighTension ? 7.2 : 6.4);
+        const pupilRadius = isScaredArm ? 2.1 : (isHighTension ? 3.4 : 2.9);
+        const quiverX = isScaredArm ? Math.sin(performance.now() * 0.045) * 1.6 : 0;
+        const quiverY = isScaredArm ? Math.cos(performance.now() * 0.055) * 1.2 : 0;
+        for (const eDir of [-1, 1]) {
+          const ex = eDir * eyeX;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex, eyeY, eyeRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#14171c';
+          ctx.beginPath();
+          ctx.arc(ex + quiverX, eyeY + quiverY, pupilRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (isScaredArm) {
+            ctx.strokeStyle = '#1e2229';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(ex - 6.5, eyeY - 9.5);
+            ctx.lineTo(ex + 6.5, eyeY - 12.5);
+            ctx.stroke();
+          }
+        }
+
+        // 8. Straight horizontal mouth bar matching reference image (reacts when high tension)
+        ctx.strokeStyle = '#1e2229';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        if (isScaredArm) {
+          const mouthW = 8.5 + Math.sin(performance.now() * 0.04) * 1.2;
+          const mouthH = 7.5 + Math.cos(performance.now() * 0.045) * 1.1;
+          ctx.fillStyle = '#1e2229';
+          ctx.beginPath();
+          ctx.ellipse(0, headY + 12, mouthW, mouthH, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fca5a5';
+          ctx.beginPath();
+          ctx.ellipse(0, headY + 15.5, mouthW * 0.45, mouthH * 0.35, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (isHighTension) {
+          ctx.fillStyle = '#1e2229';
+          ctx.beginPath();
+          ctx.ellipse(0, headY + 11, 7.5, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-14.5, headY + 11);
+          ctx.lineTo(14.5, headY + 11);
+          ctx.stroke();
+        }
+
+        // 9. Bruises / cheese skin marks unlock at 20%+ tension in Punch mode and persist until reset
+        if (state.actionMode === 'punch' && (state.tension >= 20 || state.hasBruises)) {
+          const effectiveTension = Math.max(state.tension, state.bruisePeakTension, 20);
+          const bruiseStrength = Math.min(1, (effectiveTension - 20) / 80);
+          const bruiseAlpha = 0.28 + bruiseStrength * 0.52;
+          const skinId = state.cheeseSkin.id;
+
+          ctx.save();
+          if (skinId === 'gore') {
+            ctx.fillStyle = `rgba(185, 28, 28, ${(bruiseAlpha + 0.12).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(127, 29, 29, ${(bruiseAlpha * 0.95).toFixed(3)})`;
+          } else if (skinId === 'neon-goo') {
+            ctx.fillStyle = state.cheeseColor.light;
+            ctx.strokeStyle = state.cheeseColor.main;
+            ctx.shadowColor = state.cheeseColor.main;
+            ctx.shadowBlur = 10;
+            ctx.globalAlpha = Math.min(0.95, bruiseAlpha + 0.15);
+          } else if (skinId === 'swiss-holes') {
+            ctx.fillStyle = state.cheeseColor.main;
+            ctx.strokeStyle = state.cheeseColor.dark;
+            ctx.globalAlpha = Math.min(0.92, bruiseAlpha + 0.1);
+          } else {
+            ctx.fillStyle = `rgba(98, 29, 122, ${bruiseAlpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(59, 14, 79, ${(bruiseAlpha * 0.85).toFixed(3)})`;
+          }
+          ctx.lineWidth = 1.5;
+
+          // Cheek / brow patch on this half
+          ctx.beginPath();
+          ctx.ellipse(dir * 19, headY + 5, 7.5, 4.8, dir * -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Torso patch on this half
+          ctx.beginPath();
+          ctx.ellipse(dir * 16, 4, 8.5, 6.2, dir * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Arm patch once tension passes 45% (or persists if already unlocked)
+          if (effectiveTension >= 45) {
+            ctx.beginPath();
+            ctx.ellipse(41, 24, 6.5, 4.2, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Skin-specific details on the Punch mode marks
+          if (skinId === 'gore') {
+            ctx.strokeStyle = '#7f1d1d';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(dir * 16, 10);
+            ctx.lineTo(dir * 17, 24);
+            ctx.stroke();
+          } else if (skinId === 'swiss-holes') {
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(dir * 16, 4, 2.3, 0, Math.PI * 2);
+            ctx.arc(dir * 19, headY + 5, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (skinId === 'neon-goo') {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(dir * 14, 2, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // Exposed inner cheese / gore edge along the full split cut (head through torso)
+        if (activeSplit > 0.04) {
+          ctx.strokeStyle = state.cheeseSkin.id === 'gore' ? '#dc2626' : state.cheeseColor.main;
+          ctx.lineWidth = 3 + activeSplit * 4.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(seamX, -104);
+          ctx.lineTo(seamX, 44);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // ==========================================
+      // 10. CUSTOMIZATION SWATCHES & EVENTS
+      // ==========================================
+      function buildCustomizers() {
+        ui.cheeseColorGrid.innerHTML = '';
+        CHEESE_COLORS.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = c.name;
+          btn.setAttribute('aria-label', `Cheese color: ${c.name}`);
+          btn.className = 'swatch-btn w-9 h-9 rounded-full border-2 shadow-sm';
+          btn.style.background = `linear-gradient(135deg, ${c.light}, ${c.main} 55%, ${c.dark})`;
+          btn.style.borderColor = state.cheeseColor.id === c.id ? '#ffffff' : 'rgba(15, 23, 42, 0.7)';
+          if (state.cheeseColor.id === c.id) {
+            btn.style.boxShadow = '0 0 0 2px #facc15';
+          }
+          btn.addEventListener('click', () => {
+            state.cheeseColor = c;
+            ui.cheeseColorName.textContent = c.name;
+            buildCustomizers();
+          });
+          ui.cheeseColorGrid.appendChild(btn);
+        });
+
+        ui.monkeColorGrid.innerHTML = '';
+        MONKE_COLORS.forEach((m) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = m.name;
+          btn.setAttribute('aria-label', `Monke color: ${m.name}`);
+          btn.className = 'swatch-btn w-9 h-9 rounded-full border-2 shadow-sm';
+          btn.style.background = `linear-gradient(135deg, ${m.highlight}, ${m.fur} 60%, ${m.shadow})`;
+          btn.style.borderColor = state.monkeColor.id === m.id ? '#ffffff' : 'rgba(15, 23, 42, 0.7)';
+          if (state.monkeColor.id === m.id) {
+            btn.style.boxShadow = '0 0 0 2px #a3e635';
+          }
+          btn.addEventListener('click', () => {
+            state.monkeColor = m;
+            ui.monkeColorName.textContent = m.name;
+            buildCustomizers();
+          });
+          ui.monkeColorGrid.appendChild(btn);
+        });
+
+        ui.cheeseSkinGrid.innerHTML = '';
+        CHEESE_SKINS.forEach((s) => {
+          const active = state.cheeseSkin.id === s.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `swatch-btn px-2.5 py-2 rounded-xl text-xs font-semibold border flex items-center gap-1.5 ${
+            active
+              ? 'bg-amber-400/20 border-amber-300 text-amber-200'
+              : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+          }`;
+          btn.innerHTML = `<span>${s.badge}</span><span class="truncate">${s.name}</span>`;
+          btn.addEventListener('click', () => {
+            state.cheeseSkin = s;
+            ui.cheeseSkinName.textContent = s.name;
+            buildCustomizers();
+          });
+          ui.cheeseSkinGrid.appendChild(btn);
+        });
+      }
+
+      function init() {
+        resizeCanvas();
+        state.keysDown = new Set();
+        state.leftPos.x = state.anchor.x;
+        state.leftPos.y = state.anchor.y;
+        state.rightPos.x = state.anchor.x;
+        state.rightPos.y = state.anchor.y;
+        state.targetLeftPos.x = state.anchor.x;
+        state.targetLeftPos.y = state.anchor.y;
+        state.targetRightPos.x = state.anchor.x;
+        state.targetRightPos.y = state.anchor.y;
+
+        buildCustomizers();
+        updateHUD();
+
+        canvas.addEventListener('pointerdown', handlePointerDown);
+        canvas.addEventListener('pointermove', handlePointerMove);
+        canvas.addEventListener('pointerup', handlePointerUp);
+        canvas.addEventListener('pointercancel', handlePointerUp);
+
+        window.addEventListener('keydown', (e) => {
+          state.keysDown.add(e.code);
+        });
+        window.addEventListener('keyup', (e) => {
+          state.keysDown.delete(e.code);
+        });
+
+        if (ui.modeBtn) {
+          ui.modeBtn.addEventListener('click', toggleActionMode);
+        }
+        ui.bankBtn.addEventListener('click', bankPoints);
+        ui.resetBtn.addEventListener('click', resetGame);
+
+        window.addEventListener('resize', resizeCanvas);
+        requestAnimationFrame(frame);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
